@@ -1,0 +1,308 @@
+// Content. Every fact here comes from Ethan's confirmed profile. Edit the text here, not in index.html.
+const SKILLS = ['Claude Code', 'Prompt design', 'Excel and Sheets', 'Research', 'Customer discovery', 'Ops tools'];
+
+const PROJECTS = [
+  {
+    id: 'job-search', name: 'Job Search Agent', kind: 'Personal tool', f: ['agent'],
+    skills: [0, 1, 2],
+    blurb: 'A job-search desk that scans job boards every morning and writes honest, role-specific resumes.',
+    tags: ['Claude Code', 'Automation', 'Agents'],
+    problem: 'Job hunting meant hours of scrolling and rewriting the same resume for every posting.',
+    built: [
+      'Scripts scan public job boards (Greenhouse, Ashby, Lever, Workday, LinkedIn listings) and filter them to a short list',
+      'Claude writes role-specific resumes from one confirmed fact sheet, so nothing gets invented',
+      'A web page where I queue tailored resumes, log applications and steer the list with "not interested" reasons',
+    ],
+    human: 'I press every Submit button myself. The agent prepares, it never applies.',
+  },
+  {
+    id: 'screener', name: 'Resume screening agent', kind: 'At work', f: ['agent'],
+    skills: [0, 1, 5],
+    blurb: 'Blind, rubric-based screening of candidate submissions for a contingent workforce program. In live use.',
+    tags: ['Claude Code', 'Fairness', 'Operations'],
+    problem: 'Screening supplier candidate submissions by hand is slow, and it is easy to be inconsistent or biased.',
+    built: [
+      'Builds a weighted, job-specific rubric from the job description and hiring manager notes, and locks it before scoring',
+      'Redacts confidential names and removes personal details from each resume before scoring, to reduce bias',
+      'Scores each resume 5 times in independent runs and averages them, and caps the score when a must-have is missing',
+      'Logs ranked results to one Excel tracker per job',
+    ],
+    human: 'It is decision support, not a decision-maker. When the runs disagree, it flags the candidate for a person to review. I worked with leadership on the strategy.',
+  },
+  {
+    id: 'dashboards', name: 'Dashboard Maker Kit', kind: 'Toolkit', f: ['data', 'agent'],
+    skills: [0, 2],
+    blurb: 'A Claude Code kit that builds interactive, Power BI-style dashboards as single HTML files.',
+    tags: ['Claude Code', 'Data viz'],
+    problem: 'Good-looking dashboards usually need paid BI software and a lot of setup.',
+    built: [
+      'An agent, a build skill, an HTML template and a QA checklist that work together',
+      'Dashboards with KPI cards, filters, drill-down and CSV export, in one file you can open anywhere',
+      'Packaged so other people can install it and go',
+    ],
+    human: 'A QA checklist runs before a dashboard is called done.',
+  },
+  {
+    id: 'compass-ai', name: 'Compass AI', kind: 'Startup · founder', f: ['product'],
+    skills: [1, 3, 4],
+    blurb: 'An AI education platform I founded to help students turn academic choices into clear career paths.',
+    tags: ['Startup', 'Customer discovery', 'B2B'],
+    problem: 'Students struggle to connect what they study to where they want to work, and advisors are stretched thin.',
+    built: [
+      'Ran 20+ customer discovery interviews with students, parents, advisors and administrators',
+      'Defined the value proposition and an early MVP roadmap, and led a 4-person team',
+      'Shifted from selling to students to selling to colleges after New Venture Program feedback',
+      'Competed in the UCSB New Venture Competition',
+    ],
+    human: 'Every product decision started from what users told us in interviews.',
+  },
+  {
+    id: 'planner', name: 'Compass degree planner', kind: 'App', f: ['product'],
+    skills: [0, 4],
+    blurb: 'A UCSB planning app that shows students where they stand in their degree.',
+    tags: ['Claude Code', 'Web app'],
+    problem: 'Students piece together degree progress from several systems and still are not sure what is left.',
+    built: [
+      'A degree progress view and a course browser',
+      'A "What-If" view to compare majors',
+      'Transfer credit mapping for community college students',
+    ],
+    human: 'Built for students and advisors to use together.',
+  },
+  {
+    id: 'ballot', name: 'Ballot Guide Agent', kind: 'Civic tech', f: ['agent'],
+    skills: [0, 1, 3],
+    blurb: 'A nonpartisan research agent that builds side-by-side candidate cards with a source for every fact.',
+    tags: ['Claude Code', 'Research', 'Agents'],
+    problem: 'Voters have to dig through scattered, often slanted sources to compare candidates.',
+    built: [
+      'Give it a district or ZIP and it builds candidate cards for every race',
+      'Pulls from official sources such as the California Secretary of State and campaign finance data',
+      'First version covered the California November 2026 general election',
+    ],
+    human: 'Hard rules: no recommendations, the same fields for every candidate, and no source means no claim.',
+  },
+  {
+    id: 'data-agent', name: 'Compass data agent', kind: 'Research agent', f: ['agent', 'data'],
+    skills: [0, 3],
+    blurb: 'An agent that finds, vets and documents safe public datasets for a reporting tool I am building with a collaborator.',
+    tags: ['Claude Code', 'Data', 'Licensing'],
+    problem: 'Demoing a reporting tool needs real data, and public data comes with licenses and privacy rules.',
+    built: [
+      'Rates every source Green, Yellow or Red on its license and privacy before anything is downloaded',
+      'Follows site rules and rate limits when collecting data',
+      'Documents each dataset so it can be checked later',
+    ],
+    human: 'Anything unclear goes to me for a call before it is used.',
+  },
+];
+
+const EXPERIENCE = [
+  { when: 'Sep 2026 – now', role: 'Operations Project Analyst', org: 'EverHive', text: 'Triage and route about 100 ServiceNow tickets a day for a contingent workforce program. Run the weekly timesheet close, keep requisition and offboarding trackers, and find steps to speed up with AI.' },
+  { when: 'Sep 2025 – Jul 2026', role: 'Founder and Project Manager', org: 'Compass AI', text: 'Founded an AI education startup. 20+ customer interviews, a 4-person team, and a B2B pivot toward colleges.' },
+  { when: 'May 2025 – Jun 2026', role: 'Marketing Intern, then Collegiate Ambassador', org: 'Monster Energy', text: 'Event setup and activations at UCSB and Isla Vista. Capstone: an Excel analysis of which event assets worked where, done with the Head of Marketing.' },
+  { when: 'Oct 2025 – Jan 2026', role: 'Associate Researcher', org: 'Zeta', text: 'Policy research, including whether California renewable-energy tax credits were still working.' },
+  { when: 'Dec 2024 – Apr 2025', role: 'Co-Founder and Editor', org: 'Global Affairs Journal, UCSB', text: 'Set up meetings and team structure, and edited articles for clarity.' },
+  { when: 'Jan 2024 – Feb 2025', role: 'Head of Philanthropy and Recruitment', org: 'Kappa Sigma, UCSB', text: 'Designed the recruitment plan behind the chapter\'s largest new-member class on record (45 members).' },
+];
+
+const TOOLS = ['Claude Code', 'Claude', 'Prompt design', 'Excel', 'Google Sheets', 'Apps Script', 'Gemini', 'R Studio', 'ServiceNow', 'Workday VNDLY', 'SAP Fieldglass', 'Elevate', 'PowerPoint', 'Slack'];
+
+const QA = {
+  'What do you do now?': 'I\'m an Operations Project Analyst at EverHive. I triage about 100 tickets a day for a contingent workforce program, and part of my job is finding slow steps that AI can speed up.',
+  'What are you proudest of?': 'The resume screening agent. It scores every candidate against the same locked rubric, strips out personal details first, and flags disagreements for a person. It\'s in live use, and people still make every call.',
+  'Why AI agents?': 'Most slow work is the same small task done a hundred times. Agents can take that part. People keep the judgment calls.',
+  'What\'s your background?': 'Political Science at UCSB, plus a Technology Management certificate. I also founded a startup, Compass AI, and worked in marketing at Monster Energy.',
+  'What are you looking for?': 'Roles in AI operations, workflow automation or program coordination. Remote, or in Southern California.',
+};
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Project cards
+const grid = document.getElementById('projects');
+const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+grid.innerHTML = PROJECTS.map(p => `
+  <details class="card reveal" id="p-${p.id}" data-f="${p.f.join(' ')}">
+    <summary>
+      <div class="top"><h3>${p.name}</h3><span class="kind">${p.kind}</span></div>
+      <p class="blurb">${p.blurb}</p>
+      <div>${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+      <span class="more">Details ${chev}</span>
+    </summary>
+    <div class="detail">
+      <h4>The problem</h4><p>${p.problem}</p>
+      <h4>What I built</h4><ul>${p.built.map(b => `<li>${b}</li>`).join('')}</ul>
+      <h4>Who stays in charge</h4><p>${p.human}</p>
+    </div>
+  </details>`).join('');
+
+grid.addEventListener('pointermove', e => {
+  const card = e.target.closest('.card'); if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  card.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+
+document.querySelectorAll('.filters button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.filters button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+  const f = btn.dataset.f;
+  grid.querySelectorAll('.card').forEach(c => c.classList.toggle('hidden', f !== 'all' && !c.dataset.f.split(' ').includes(f)));
+}));
+
+// Experience and tools
+document.getElementById('timeline').innerHTML = EXPERIENCE.map(x => `
+  <li class="reveal"><span class="when">${x.when}</span><h3>${x.role} <span>· ${x.org}</span></h3><p>${x.text}</p></li>`).join('');
+document.getElementById('skills').innerHTML = TOOLS.map(t => `<span class="chip">${t}</span>`).join('');
+
+// Ask about Ethan
+const qs = document.getElementById('qs'), ans = document.getElementById('ans');
+let typer;
+Object.keys(QA).forEach(q => {
+  const b = document.createElement('button');
+  b.textContent = q; b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => {
+    qs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    clearInterval(typer);
+    const s = QA[q];
+    if (reduceMotion) { ans.textContent = s; return; }
+    let i = 0; ans.textContent = ''; ans.classList.add('typing');
+    typer = setInterval(() => { ans.textContent = s.slice(0, i += 2); if (i >= s.length) { clearInterval(typer); ans.classList.remove('typing'); } }, 16);
+  };
+  qs.appendChild(b);
+});
+
+// Scroll reveal
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Neural network hero: skills (inputs) → two hidden layers → projects (outputs)
+const canvas = document.getElementById('net'), ctx = canvas.getContext('2d');
+const hint = document.getElementById('hint');
+let W, H, dpr, nodes = [], edges = [], pulses = [], drag = null, hot = null, mouse = { x: -1e4, y: -1e4 }, mobile;
+
+function layout() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = canvas.clientWidth; H = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mobile = W < 760;
+  const xs = mobile ? [.08, .24, .38, .5] : [.4, .52, .62, .72];
+  // On desktop, keep the network above the name and buttons so labels never overlap them
+  const textTop = document.querySelector('.hero-text').offsetTop;
+  const yTop = mobile ? .06 : 90 / H, ySpan = mobile ? .88 : Math.max(.3, (textTop - 24) / H - yTop);
+  const counts = [SKILLS.length, 5, 5, PROJECTS.length];
+  nodes = []; edges = [];
+  counts.forEach((k, l) => {
+    for (let i = 0; i < k; i++) {
+      const hx = W * xs[l], hy = H * (yTop + ySpan * (i + .5) / k);
+      nodes.push({ l, i, hx, hy, x: hx, y: hy, vx: 0, vy: 0,
+        label: l === 0 ? SKILLS[i] : l === 3 ? PROJECTS[i].name : null, project: l === 3 ? PROJECTS[i] : null });
+    }
+  });
+  const layer = l => nodes.filter(n => n.l === l);
+  for (let l = 0; l < 3; l++) layer(l).forEach(a => layer(l + 1).forEach(b => edges.push({ a, b })));
+}
+
+// The lit path for a project: each of its skills → hidden node → hidden node → project
+function pathFor(n) {
+  if (!n) return new Set();
+  const set = new Set(), L = l => nodes.filter(m => m.l === l);
+  n.project.skills.forEach(s => {
+    const a = L(0)[s], h1 = L(1)[(s + n.i) % 5], h2 = L(2)[(s * 2 + n.i) % 5];
+    [[a, h1], [h1, h2], [h2, n]].forEach(([p, q]) => set.add(edges.find(e => e.a === p && e.b === q)));
+  });
+  return set;
+}
+
+function spawnPulse(edgeSet) {
+  const pool = edgeSet && edgeSet.size ? [...edgeSet] : edges;
+  pulses.push({ e: pool[Math.random() * pool.length | 0], t: 0, v: .012 + Math.random() * .012, lit: !!(edgeSet && edgeSet.size) });
+}
+
+let lastPulse = 0;
+function frame(t) {
+  ctx.clearRect(0, 0, W, H);
+  for (const n of nodes) {
+    if (n === drag) continue;
+    const sway = reduceMotion ? 0 : Math.sin(t / 1400 + n.hy * .05 + n.l) * 3;
+    n.vx += (n.hx - n.x) * .05; n.vy += (n.hy + sway - n.y) * .05;
+    n.vx *= .84; n.vy *= .84; n.x += n.vx; n.y += n.vy;
+  }
+  const lit = pathFor(hot);
+  const litNodes = new Set(); lit.forEach(e => { litNodes.add(e.a); litNodes.add(e.b); });
+
+  for (const e of edges) {
+    const on = lit.has(e);
+    ctx.strokeStyle = on ? 'rgba(34,211,238,.9)' : hot ? 'rgba(139,92,246,.07)' : 'rgba(139,92,246,.16)';
+    ctx.lineWidth = on ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
+  }
+
+  if (!reduceMotion) {
+    if (t - lastPulse > (hot ? 90 : 260)) { spawnPulse(hot ? lit : null); lastPulse = t; }
+    pulses = pulses.filter(p => (p.t += p.v) < 1);
+    for (const p of pulses) {
+      const x = p.e.a.x + (p.e.b.x - p.e.a.x) * p.t, y = p.e.a.y + (p.e.b.y - p.e.a.y) * p.t;
+      ctx.fillStyle = p.lit ? '#E0FBFF' : 'rgba(167,139,250,.8)';
+      ctx.beginPath(); ctx.arc(x, y, p.lit ? 2.6 : 1.8, 0, 7); ctx.fill();
+    }
+  }
+
+  const fs = mobile ? 11 : 13;
+  ctx.font = `500 ${fs}px "DM Sans", sans-serif`; ctx.textBaseline = 'middle';
+  for (const n of nodes) {
+    const isOut = n.l === 3, isIn = n.l === 0, on = litNodes.has(n) || n === hot;
+    const r = isOut ? 7 : isIn ? 5 : 4;
+    if (on || (isOut && !hot)) {
+      ctx.fillStyle = on ? 'rgba(34,211,238,.18)' : 'rgba(139,92,246,.16)';
+      ctx.beginPath(); ctx.arc(n.x, n.y, r * 2.4, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = on ? '#22D3EE' : isOut ? '#8B5CF6' : isIn ? '#6D5BD0' : '#3B2F7A';
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill();
+    if (n.label && !(mobile && isIn && !on)) {
+      ctx.fillStyle = on ? '#FFFFFF' : hot ? 'rgba(177,170,214,.45)' : '#B1AAD6';
+      if (isOut) { ctx.textAlign = 'left'; ctx.fillText(n.label, n.x + 14, n.y); }
+      else { ctx.textAlign = mobile ? 'left' : 'right'; ctx.fillText(n.label, mobile ? n.x + 10 : n.x - 12, mobile ? n.y - 12 : n.y); }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+const pt = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const nearest = (p, max) => { let best = null, d = max; for (const n of nodes) { const k = Math.hypot(n.x - p.x, n.y - p.y); if (k < d) { d = k; best = n; } } return best; };
+const projectAt = p => {
+  const n = nearest(p, 22); if (n && n.l === 3) return n;
+  ctx.font = `500 ${mobile ? 11 : 13}px "DM Sans", sans-serif`;
+  return nodes.find(m => m.l === 3 && p.x > m.x && p.x < m.x + 18 + ctx.measureText(m.label).width && Math.abs(p.y - m.y) < 12) || null;
+};
+let downAt = null, moved = false;
+canvas.addEventListener('pointerdown', e => {
+  const p = pt(e); downAt = p; moved = false;
+  drag = nearest(p, 24);
+  if (drag) { canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId); hint.style.opacity = 0; }
+});
+canvas.addEventListener('pointermove', e => {
+  mouse = pt(e);
+  if (drag) { if (Math.hypot(mouse.x - downAt.x, mouse.y - downAt.y) > 4) moved = true; drag.x = mouse.x; drag.y = mouse.y; return; }
+  hot = projectAt(mouse);
+  canvas.classList.toggle('over', !!hot);
+});
+canvas.addEventListener('pointerleave', () => { if (!drag) { hot = null; canvas.classList.remove('over'); } });
+canvas.addEventListener('pointerup', e => {
+  const p = pt(e), target = projectAt(p);
+  drag = null; canvas.classList.remove('dragging');
+  if (!moved && target) openProject(target.project.id);
+});
+
+function openProject(id) {
+  const card = document.getElementById(`p-${id}`);
+  document.querySelector('.filters [data-f="all"]').click();
+  card.open = true; card.classList.add('lit');
+  card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  setTimeout(() => card.classList.remove('lit'), 1600);
+}
+
+if (matchMedia('(hover: none)').matches) hint.textContent = 'Drag the nodes · tap a project to open it';
+addEventListener('resize', layout);
+layout();
+requestAnimationFrame(frame);
