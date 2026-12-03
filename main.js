@@ -97,16 +97,56 @@ const PROJECTS = [
   },
 ];
 
+// Months are counted from Jan 2024 (0). The chart runs to Dec 2026 (36). end: null = still there.
 const EXPERIENCE = [
-  { when: 'Sep 2026 – now', role: 'Operations Project Analyst', org: 'EverHive', text: 'Triage and route about 100 ServiceNow tickets a day for a contingent workforce program. Run the weekly timesheet close, keep requisition and offboarding trackers, and find steps to speed up with AI.' },
-  { when: 'Sep 2025 – Jul 2026', role: 'Founder and Project Manager', org: 'Compass AI', text: 'Founded an AI education startup. 20+ customer interviews, a 4-person team, and a B2B pivot toward colleges.' },
-  { when: 'May 2025 – Jun 2026', role: 'Marketing Intern, then Collegiate Ambassador', org: 'Monster Energy', text: 'Event setup and activations at UCSB and Isla Vista. Capstone: an Excel analysis of which event assets worked where, done with the Head of Marketing.' },
-  { when: 'Oct 2025 – Jan 2026', role: 'Associate Researcher', org: 'Zeta', text: 'Policy research, including whether California renewable-energy tax credits were still working.' },
-  { when: 'Dec 2024 – Apr 2025', role: 'Co-Founder and Editor', org: 'Global Affairs Journal, UCSB', text: 'Set up meetings and team structure, and edited articles for clarity.' },
-  { when: 'Jan 2024 – Feb 2025', role: 'Head of Philanthropy and Recruitment', org: 'Kappa Sigma, UCSB', text: 'Designed the recruitment plan behind the chapter\'s largest new-member class on record (45 members).' },
+  { id: 'everhive', mono: 'EH', type: 'work', start: 32, end: null, when: 'Sep 2026 – now', role: 'Operations Project Analyst', org: 'EverHive',
+    text: 'Triage and route about 100 ServiceNow tickets a day for a contingent workforce program. Run the weekly timesheet close, keep requisition and offboarding trackers, and find steps to speed up with AI.',
+    tags: ['ServiceNow', 'VNDLY', 'Excel', 'Claude Code'] },
+  { id: 'compass', mono: 'CA', type: 'founder', start: 20, end: 31, when: 'Sep 2025 – Jul 2026', role: 'Founder and Project Manager', org: 'Compass AI',
+    text: 'Founded an AI education startup. 20+ customer interviews, a 4-person team, and a B2B pivot toward colleges.',
+    tags: ['Customer discovery', 'Prompt design', 'GTM'] },
+  { id: 'monster', mono: 'ME', type: 'intern', start: 16, end: 30, when: 'May 2025 – Jun 2026', role: 'Marketing Intern, then Collegiate Ambassador', org: 'Monster Energy',
+    text: 'Event setup and activations at UCSB and Isla Vista. Capstone: an Excel analysis of which event assets worked where, done with the Head of Marketing.',
+    tags: ['Event ops', 'Excel'] },
+  { id: 'zeta', mono: 'Z', type: 'intern', start: 21, end: 25, when: 'Oct 2025 – Jan 2026', role: 'Associate Researcher', org: 'Zeta',
+    text: 'Policy research, including whether California renewable-energy tax credits were still working.',
+    tags: ['Research', 'Data cleaning'] },
+  { id: 'gaj', mono: 'GA', type: 'campus', start: 11, end: 16, when: 'Dec 2024 – Apr 2025', role: 'Co-Founder and Editor', org: 'Global Affairs Journal, UCSB',
+    text: 'Set up meetings and team structure, and edited articles for clarity.',
+    tags: ['Editing', 'Organizing'] },
+  { id: 'ks', mono: 'KΣ', type: 'campus', start: 0, end: 14, when: 'Jan 2024 – Feb 2025', role: 'Head of Philanthropy and Recruitment', org: 'Kappa Sigma, UCSB',
+    text: 'Designed the recruitment plan behind the chapter\'s largest new-member class on record (45 members).',
+    tags: ['Recruiting', 'Events'] },
+];
+const TYPE_COLOR = { work: '#22D3EE', founder: '#8B5CF6', intern: '#F472B6', campus: '#64748B' };
+const NOW = 35, SPAN = 36;
+
+const CERTS = [
+  { kind: 'degree', title: 'B.A., Political Science', org: 'UC Santa Barbara', when: 'June 2026', icon: 'cap' },
+  { kind: 'certificate', title: 'Technology Management', org: 'UC Santa Barbara', when: 'June 2026', icon: 'chip' },
+  { kind: 'certificate', title: 'Financial Accounting', org: 'Harvard Business School Online', when: 'Aug 2026', icon: 'ledger' },
+  { kind: 'certificate', title: 'Marketing Analytics', org: 'UVA Darden School of Business', when: 'June 2025', icon: 'chart' },
+  { kind: 'certificate', title: 'AI Fluency: Framework and Foundations', org: 'Anthropic', when: 'Aug 2026', icon: 'spark' },
 ];
 
-const TOOLS = ['Claude Code', 'Claude', 'Prompt design', 'Excel', 'Google Sheets', 'Apps Script', 'Gemini', 'R Studio', 'ServiceNow', 'Workday VNDLY', 'SAP Fieldglass', 'Elevate', 'PowerPoint', 'Slack'];
+const TOOL_GROUPS = [
+  { name: 'AI and automation', icon: 'spark', tools: ['Claude Code', 'Claude', 'Prompt design', 'Gemini', 'Google Apps Script'] },
+  { name: 'Data and spreadsheets', icon: 'chart', tools: ['Excel', 'Pivot tables', 'Google Sheets', 'R Studio'] },
+  { name: 'Workforce systems', icon: 'people', tools: ['ServiceNow', 'Workday VNDLY', 'SAP Fieldglass', 'Elevate', 'Kronos'] },
+  { name: 'Office and communication', icon: 'chat', tools: ['PowerPoint', 'Word', 'Outlook', 'Slack', 'Google Workspace'] },
+];
+
+// Small line icons (24x24, stroke)
+const ICON = {
+  cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  ledger: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v4M17 5h4"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.6 4.5 4.5"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+};
+const icon = (k, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
 const QA = {
   'What do you do now?': 'I\'m an Operations Project Analyst at EverHive. I triage about 100 tickets a day for a contingent workforce program, and part of my job is finding slow steps that AI can speed up.',
@@ -173,26 +213,91 @@ document.querySelectorAll('.filters button').forEach(btn => btn.addEventListener
 }));
 
 // Experience and tools
-document.getElementById('timeline').innerHTML = EXPERIENCE.map(x => `
-  <li class="reveal"><span class="when">${x.when}</span><h3>${x.role} <span>· ${x.org}</span></h3><p>${x.text}</p></li>`).join('');
-document.getElementById('skills').innerHTML = TOOLS.map(t => `<span class="chip">${t}</span>`).join('');
+// Experience: Gantt chart + linked job cards
+const gantt = document.getElementById('gantt');
+const pct = m => (m / SPAN * 100).toFixed(2) + '%';
+gantt.innerHTML = `
+  <div class="g-axis">${[2024, 2025, 2026].map((y, i) => `<span style="left:${pct(i * 12)}">${y}</span>`).join('')}</div>
+  <div class="g-rows">
+    <div class="g-grid">${[0, 12, 24].map(m => `<i class="g-tick" style="left:${pct(m)}"></i>`).join('')}<i class="g-now" style="left:${pct(NOW + .5)}"><span>now</span></i></div>
+    ${EXPERIENCE.map((x, i) => `<div class="g-row" data-job="${x.id}">
+      <span class="g-label">${x.org.replace(', UCSB', '')}</span>
+      <div class="g-track"><span class="g-bar${x.end === null ? ' live' : ''}" style="left:${pct(x.start)};width:${pct((x.end ?? NOW + 1) - x.start)};--c:${TYPE_COLOR[x.type]};--d:${i * .1}s"></span></div>
+    </div>`).join('')}
+  </div>`;
 
-// Ask about Ethan
-const qs = document.getElementById('qs'), ans = document.getElementById('ans');
-let typer;
+document.getElementById('jobs').innerHTML = EXPERIENCE.map(x => `
+  <article class="job reveal" data-job="${x.id}" style="--c:${TYPE_COLOR[x.type]}">
+    <div class="mono">${x.mono}</div>
+    <div class="job-body">
+      <span class="when">${x.when}${x.end === null ? ' <b class="live-pill">current</b>' : ''}</span>
+      <h3>${x.role}</h3><p class="org">${x.org}</p>
+      <p>${x.text}</p>
+      <div class="tags">${x.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+    </div>
+  </article>`).join('');
+
+const linkJob = (id, on) => document.querySelectorAll(`[data-job="${id}"]`).forEach(el => el.classList.toggle('linked', on));
+document.querySelectorAll('[data-job]').forEach(el => {
+  el.addEventListener('pointerenter', () => linkJob(el.dataset.job, true));
+  el.addEventListener('pointerleave', () => linkJob(el.dataset.job, false));
+});
+gantt.addEventListener('click', e => {
+  const row = e.target.closest('.g-row'); if (!row) return;
+  const card = document.querySelector(`.job[data-job="${row.dataset.job}"]`);
+  card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1400);
+});
+
+// Education
+document.getElementById('certs').innerHTML = CERTS.map((c, i) => `
+  <article class="cert reveal${i === 0 ? ' featured' : ''}">
+    <div class="seal">${icon(c.icon, 26)}</div>
+    <span class="kind">${c.kind}</span>
+    <h3>${c.title}</h3>
+    <p>${c.org}</p>
+    <span class="cert-date">${c.when}</span>
+  </article>`).join('');
+
+// Tools
+document.getElementById('toolgroups').innerHTML = TOOL_GROUPS.map(g => `
+  <article class="toolgroup reveal">
+    <div class="tg-head"><span class="tg-icon">${icon(g.icon)}</span><h3>${g.name}</h3><span class="tg-count">${g.tools.length}</span></div>
+    <ul>${g.tools.map(t => `<li>${t}</li>`).join('')}</ul>
+  </article>`).join('');
+
+// Ask about Ethan: a chat thread
+const qs = document.getElementById('qs'), thread = document.getElementById('thread');
+let busy = false;
+const bubble = (cls, html) => { const d = document.createElement('div'); d.className = `msg ${cls}`; d.innerHTML = html; thread.appendChild(d); thread.scrollTop = thread.scrollHeight; return d; };
 Object.keys(QA).forEach(q => {
   const b = document.createElement('button');
-  b.textContent = q; b.setAttribute('aria-pressed', 'false');
+  b.textContent = q;
   b.onclick = () => {
-    qs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    clearInterval(typer);
-    const s = QA[q];
-    if (reduceMotion) { ans.textContent = s; return; }
-    let i = 0; ans.textContent = ''; ans.classList.add('typing');
-    typer = setInterval(() => { ans.textContent = s.slice(0, i += 2); if (i >= s.length) { clearInterval(typer); ans.classList.remove('typing'); } }, 16);
+    if (busy) return; busy = true;
+    b.disabled = true;
+    bubble('me', `<p>${q}</p>`);
+    const m = bubble('bot', '<span class="ask-avatar" aria-hidden="true">E</span><p><span class="dots"><i></i><i></i><i></i></span></p>');
+    const p = m.querySelector('p'), s = QA[q];
+    const finish = () => { busy = false; if (!qs.querySelector('button:not([disabled])')) { qs.innerHTML = ''; const r = document.createElement('button'); r.textContent = 'Start over'; r.onclick = () => location.reload(); qs.appendChild(r); } };
+    if (reduceMotion) { p.textContent = s; return finish(); }
+    setTimeout(() => {
+      let i = 0; p.textContent = ''; p.classList.add('typing');
+      const t = setInterval(() => { p.textContent = s.slice(0, i += 2); thread.scrollTop = thread.scrollHeight; if (i >= s.length) { clearInterval(t); p.classList.remove('typing'); finish(); } }, 16);
+    }, 650);
   };
   qs.appendChild(b);
 });
+
+// Contact panel: a quiet network drawn behind the text
+(() => {
+  const g = document.getElementById('contactNet'); const pts = [];
+  for (let i = 0; i < 26; i++) pts.push([Math.round(20 + Math.random() * 560), Math.round(20 + Math.random() * 260)]);
+  let h = '';
+  pts.forEach((a, i) => pts.slice(i + 1).forEach(b => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 120) h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }));
+  pts.forEach(([x, y], i) => h += `<circle cx="${x}" cy="${y}" r="${i % 5 ? 2 : 3.5}" class="${i % 5 ? '' : 'hot'}" style="--d:${(i % 7) * .4}s"/>`);
+  g.innerHTML = h;
+})();
 
 // Count-up numbers in the highlights row
 const countUp = el => {

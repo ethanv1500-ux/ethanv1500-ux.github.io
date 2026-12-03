@@ -19,6 +19,7 @@
   <div class="nav-links">
     <a href="#work">Work</a>
     <a href="#experience">Experience</a>
+    <a href="#tools">Tools</a>
     <a href="#ask">Ask</a>
     <a href="#contact" class="nav-cta">Contact</a>
   </div>
@@ -64,44 +65,60 @@
   <div class="section-head">
     <p class="eyebrow">Training data</p>
     <h2>Experience</h2>
+    <p class="sub">Three years of overlapping roles. Hover a bar or a card to see how they connect.</p>
   </div>
-  <ol class="timeline" id="timeline"></ol>
-  <div class="two-col">
-    <div class="panel">
-      <h3>Education</h3>
-      <ul class="plain">
-        <li><b>B.A., Political Science</b><span>UC Santa Barbara · June 2026</span></li>
-        <li><b>Certificate, Technology Management</b><span>UC Santa Barbara · June 2026</span></li>
-        <li><b>Certificate, Financial Accounting</b><span>Harvard Business School Online · Aug 2026</span></li>
-        <li><b>Certificate, Marketing Analytics</b><span>UVA Darden School of Business · June 2025</span></li>
-        <li><b>AI Fluency: Framework and Foundations</b><span>Anthropic · Aug 2026</span></li>
-      </ul>
-    </div>
-    <div class="panel">
-      <h3>Tools I use</h3>
-      <div class="chips" id="skills"></div>
-    </div>
+  <div class="gantt reveal" id="gantt" role="img" aria-label="Timeline of roles from 2024 to now"></div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="background:var(--cyan)"></i>Full-time work</span>
+    <span><i style="background:var(--violet)"></i>Founder</span>
+    <span><i style="background:#F472B6"></i>Internship and part-time</span>
+    <span><i style="background:#64748B"></i>Campus leadership</span>
   </div>
+  <div class="jobs" id="jobs"></div>
+</section>
+
+<section id="education" class="section">
+  <div class="section-head">
+    <p class="eyebrow">Pre-training</p>
+    <h2>Education and certificates</h2>
+  </div>
+  <div class="certs" id="certs"></div>
+</section>
+
+<section id="tools" class="section">
+  <div class="section-head">
+    <p class="eyebrow">Stack</p>
+    <h2>Tools I use</h2>
+    <p class="sub">Only tools I have used for real work. Nothing on this list is padding.</p>
+  </div>
+  <div class="toolgroups" id="toolgroups"></div>
 </section>
 
 <section id="ask" class="section">
   <div class="section-head">
     <p class="eyebrow">Inference</p>
     <h2>Ask about Ethan</h2>
-    <p class="sub">Pick a question. The answers are written by me.</p>
+    <p class="sub">Pick a question. Every answer was written by me, not generated.</p>
   </div>
-  <div class="ask">
+  <div class="chat">
+    <div class="chat-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="chat-title">ethan.model · answers written by Ethan</span></div>
+    <div class="chat-thread" id="thread" aria-live="polite">
+      <div class="msg bot"><span class="ask-avatar" aria-hidden="true">E</span><p>Hi, I'm Ethan. Ask me anything below.</p></div>
+    </div>
     <div class="ask-qs" id="qs" role="group" aria-label="Questions"></div>
-    <div class="ask-out"><span class="ask-avatar" aria-hidden="true">E</span><p id="ans" aria-live="polite">Choose a question above.</p></div>
   </div>
 </section>
 
-<section id="contact" class="section contact">
-  <h2>Let's talk</h2>
-  <p class="sub">I'm looking for roles in AI operations, workflow automation and program coordination. Remote, or in Southern California.</p>
-  <div class="hero-actions center">
-    <a class="btn btn-primary" href="mailto:ethanv1500@gmail.com">Email me</a>
-    <a class="btn" href="https://www.linkedin.com/in/ethan-van-iersel-530045272" target="_blank" rel="noopener">LinkedIn</a>
+<section id="contact" class="section">
+  <div class="contact-panel reveal">
+    <svg class="contact-net" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="contactNet"></svg>
+    <p class="eyebrow">Output layer</p>
+    <h2>Let's build something useful</h2>
+    <p class="sub">I'm looking for roles in AI operations, workflow automation and program coordination. Remote, or in Southern California.</p>
+    <div class="hero-actions center">
+      <a class="btn btn-primary" href="mailto:ethanv1500@gmail.com">Email me</a>
+      <a class="btn" href="https://www.linkedin.com/in/ethan-van-iersel-530045272" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
   </div>
 </section>
 </main>
