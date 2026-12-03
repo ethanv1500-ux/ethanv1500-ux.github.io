@@ -120,21 +120,44 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Project cards
 const grid = document.getElementById('projects');
-const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-grid.innerHTML = PROJECTS.map(p => `
-  <details class="card reveal" id="p-${p.id}" data-f="${p.f.join(' ')}">
-    <summary>
-      <div class="top"><h3>${p.name}</h3><span class="kind">${p.kind}</span></div>
-      <p class="blurb">${p.blurb}</p>
-      <div>${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
-      <span class="more">Details ${chev}</span>
-    </summary>
-    <div class="detail">
-      <h4>The problem</h4><p>${p.problem}</p>
-      <h4>What I built</h4><ul>${p.built.map(b => `<li>${b}</li>`).join('')}</ul>
-      <h4>Who stays in charge</h4><p>${p.human}</p>
+// Layout order and size: wide cards span two columns with the visual beside the text
+const LAYOUT = [['screener', 'wide'], ['job-search', ''], ['dashboards', ''], ['compass-ai', ''], ['planner', ''], ['ballot', 'wide'], ['data-agent', '']];
+const byId = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
+const arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+grid.innerHTML = LAYOUT.map(([id, size], n) => {
+  const p = byId[id];
+  return `<article class="card reveal ${size}" id="p-${id}" data-f="${p.f.join(' ')}">
+    <button class="card-hit" data-open="${id}" aria-haspopup="dialog" aria-label="Open the story of ${p.name}">
+      <div class="viz-wrap">${svg(id)}<span class="num">0${n + 1}</span></div>
+      <div class="card-body">
+        <span class="kind">${p.kind}</span>
+        <h3>${p.name}</h3>
+        <p class="blurb">${p.blurb}</p>
+        <div class="tags">${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+        <span class="more">Read the story ${arrow}</span>
+      </div>
+    </button>
+  </article>`;
+}).join('');
+
+// Project story pop-out
+const dlg = document.getElementById('story');
+function showStory(id) {
+  const p = byId[id];
+  dlg.querySelector('.story-viz').innerHTML = svg(id);
+  dlg.querySelector('.story-body').innerHTML = `
+    <span class="kind">${p.kind}</span><h2 id="story-title">${p.name}</h2>
+    <div class="tags">${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+    <div class="story-cols">
+      <div><h4>The problem</h4><p>${p.problem}</p></div>
+      <div><h4>Who stays in charge</h4><p>${p.human}</p></div>
     </div>
-  </details>`).join('');
+    <h4>What I built</h4><ol class="steps">${p.built.map(b => `<li>${b}</li>`).join('')}</ol>`;
+  dlg.showModal();
+  dlg.querySelector('.story-close').focus();
+}
+grid.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) showStory(b.dataset.open); });
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.story-close')) dlg.close(); });
 
 grid.addEventListener('pointermove', e => {
   const card = e.target.closest('.card'); if (!card) return;
@@ -170,6 +193,17 @@ Object.keys(QA).forEach(q => {
   };
   qs.appendChild(b);
 });
+
+// Count-up numbers in the highlights row
+const countUp = el => {
+  const end = +el.dataset.count, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+  if (reduceMotion) { el.textContent = pre + end + suf; return; }
+  const t0 = performance.now();
+  const tick = t => { const k = Math.min(1, (t - t0) / 1200), e = 1 - Math.pow(1 - k, 3); el.textContent = pre + Math.round(end * e) + suf; if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+};
+const statIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { countUp(e.target); statIO.unobserve(e.target); } }), { threshold: .6 });
+document.querySelectorAll('[data-count]').forEach(el => statIO.observe(el));
 
 // Scroll reveal
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
@@ -295,11 +329,8 @@ canvas.addEventListener('pointerup', e => {
 });
 
 function openProject(id) {
-  const card = document.getElementById(`p-${id}`);
   document.querySelector('.filters [data-f="all"]').click();
-  card.open = true; card.classList.add('lit');
-  card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-  setTimeout(() => card.classList.remove('lit'), 1600);
+  showStory(id);
 }
 
 if (matchMedia('(hover: none)').matches) hint.textContent = 'Drag the nodes · tap a project to open it';

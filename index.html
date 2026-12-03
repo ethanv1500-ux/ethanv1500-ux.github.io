@@ -39,11 +39,17 @@
 </header>
 
 <main>
+<section class="stats" aria-label="Highlights">
+  <div class="stat reveal"><b data-count="100" data-prefix="~">0</b><span>tickets triaged a day at EverHive</span></div>
+  <div class="stat reveal"><b data-count="20" data-suffix="+">0</b><span>customer interviews for Compass AI</span></div>
+  <div class="stat reveal"><b data-count="45">0</b><span>new members: Kappa Sigma's largest class on record</span></div>
+  <div class="stat reveal"><b data-count="7">0</b><span>projects built and shown here</span></div>
+</section>
 <section id="work" class="section">
   <div class="section-head">
     <p class="eyebrow">Outputs</p>
     <h2>Things I've built</h2>
-    <p class="sub">Click a project to see the problem, what I built, and how it keeps a person in charge.</p>
+    <p class="sub">Each one started with a slow, manual problem. Open a project to see what I built and who stays in charge.</p>
   </div>
   <div class="filters" role="group" aria-label="Filter projects">
     <button aria-pressed="true" data-f="all">All</button>
@@ -102,6 +108,15 @@
 
 <footer class="footer">Built with Claude Code · © 2026 Ethan Van Iersel</footer>
 
+<dialog id="story" aria-labelledby="story-title">
+  <button class="story-close" aria-label="Close">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="story-viz"></div>
+  <div class="story-body"></div>
+</dialog>
+
+<script src="viz.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
