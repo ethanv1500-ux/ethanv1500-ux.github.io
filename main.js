@@ -304,80 +304,118 @@ document.querySelectorAll('[data-count]').forEach(el => statIO.observe(el));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// Background sorting field: every dot is a task.
-// Top of the page: scattered. Scroll down: they sort into a grid, and flagged (orange) ones line up on the right for a person.
-// The grid drifts with scroll, scrolling fast jostles the dots, and the cursor pushes them away.
+// Background clustering field: a live k-means.
+// Top of the page: points float loose, linked to their near neighbours. Scroll: they snap into clusters,
+// and each section re-arranges the cluster centres, so points re-assign and flow to their new nearest centre.
+// Small signals travel from points to their centre; the cursor pushes points away and links to the ones nearby.
 (() => {
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
   const heroText = document.querySelector('.hero-text');
-  let W, H, S, cols, rows, dots = [], mouse = { x: -1e4, y: -1e4 }, lastY = scrollY, vel = 0;
-  const INK = 'rgba(22,21,15,.34)', ORANGE = '#C2410C';
+  const ACCENT = '#C2410C', INK = '22,21,15';
+  let W, H, R, LINK, K, pts = [], layouts = [], mouse = { x: -1e4, y: -1e4 }, lastY = scrollY, vel = 0;
+
+  // seeded random so the layouts are the same on every visit
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   function build() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    S = Math.max(34, Math.sqrt(W * H / 520));
-    cols = Math.ceil(W / S); rows = Math.ceil(H / S) + 1;
-    const old = dots; dots = [];
-    let flagged = 0;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const i = dots.length, flag = i % 19 === 9;
-      const o = old[i];
-      dots.push({
-        c, r, flag, fi: flag ? flagged++ : 0,
-        hx: Math.random() * W, hy: Math.random() * H, ph: Math.random() * 6.28, k: .6 + Math.random() * .8,
-        x: o ? o.x : Math.random() * W, y: o ? o.y : Math.random() * H, vx: 0, vy: 0,
-      });
+    const mobile = W < 760;
+    K = mobile ? 4 : 5;
+    R = Math.min(W, H) * (mobile ? .11 : .085);
+    LINK = Math.max(70, Math.min(120, W * .09));
+    const n = Math.round(Math.min(170, Math.max(60, W * H / 9000)));
+    seed = 7;
+    layouts = Array.from({ length: 6 }, () => Array.from({ length: K }, (_, k) => {
+      // centres sit toward the left and right margins, where the page content leaves room
+      const side = k % 2 ? 1 : 0;
+      return { fx: mobile ? .15 + rnd() * .7 : side ? .9 + rnd() * .07 : .03 + rnd() * .07, fy: (k + .5) / K + (rnd() - .5) * .12 };
+    }));
+    const old = pts; pts = [];
+    for (let i = 0; i < n; i++) {
+      const o = old[i], a = rnd() * 6.283, r = Math.sqrt(rnd()) * R;
+      pts.push({ hx: rnd(), hy: rnd(), ox: Math.cos(a) * r, oy: Math.sin(a) * r, ph: rnd() * 6.283, k: .6 + rnd() * .8,
+        x: o ? o.x : rnd() * W, y: o ? o.y : rnd() * H, vx: 0, vy: 0, c: 0 });
     }
   }
 
   const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
+  function centres() {
+    const p = Math.max(0, scrollY) / (H * 1.1), i = Math.floor(p), f = ease(p - i);
+    const A = layouts[i % layouts.length], B = layouts[(i + 1) % layouts.length];
+    return A.map((a, k) => ({ x: (a.fx + (B[k].fx - a.fx) * f) * W, y: (a.fy + (B[k].fy - a.fy) * f) * H }));
+  }
+
   function frame(t) {
-    const s = reduceMotion ? 1 : ease(Math.min(1, scrollY / (innerHeight * .9)));
+    const s = reduceMotion ? 1 : ease(Math.min(1, scrollY / (H * .8)));
     vel = vel * .85 + (scrollY - lastY) * .15; lastY = scrollY;
-    const shift = ((-scrollY * .25) % S + S) % S;
-    const box = heroText.getBoundingClientRect();
+    const box = heroText.getBoundingClientRect(), C = centres();
+    const inBox = (x, y, m) => x > box.left - m && x < box.right + m && y > box.top - m && y < box.bottom + m;
     ctx.clearRect(0, 0, W, H);
 
-    for (const d of dots) {
-      // where the dot wants to be: blend of its scattered home and its sorted grid cell
-      let gx = (d.c + .5) * S, gy = d.r * S + shift - S * .5;
-      if (d.flag) { gx = W - 16; gy = 96 + d.fi * 16; }
-      const cx = d.hx + Math.sin(t / 2200 + d.ph) * 18, cy = d.hy + Math.cos(t / 2600 + d.ph) * 18;
-      const tx = cx + (gx - cx) * s, ty = cy + (gy - cy) * s;
-
-      if (reduceMotion) { d.x = tx; d.y = ty; }
-      else {
-        // a dot whose grid cell wrapped from top to bottom jumps instead of flying across the screen
-        if (s > .98 && Math.abs(ty - d.y) > H * .5) d.y = ty;
-        d.vx += (tx - d.x) * .035; d.vy += (ty - d.y) * .035;
-        d.vy -= vel * .03 * d.k;
-        const mx = d.x - mouse.x, my = d.y - mouse.y, md = Math.hypot(mx, my);
-        if (md < 90 && md > 0) { const f = (90 - md) / 90 * 2.2; d.vx += mx / md * f; d.vy += my / md * f; }
-        // keep the hero text clear while the dots are scattered
-        if (s < .9 && d.x > box.left - 24 && d.x < box.right + 24 && d.y > box.top - 24 && d.y < box.bottom + 24) {
-          d.vx += (d.x < (box.left + box.right) / 2 ? -1 : 1) * 1.8 * (1 - s);
-        }
-        d.vx *= .84; d.vy *= .84; d.x += d.vx; d.y += d.vy;
-      }
-
-      const behindText = s < .95 && d.x > box.left - 8 && d.x < box.right + 8 && d.y > box.top - 8 && d.y < box.bottom + 8;
-      ctx.globalAlpha = behindText ? .15 : 1;
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.flag ? 3.4 : 2, 0, 6.283);
-      ctx.fillStyle = d.flag ? ORANGE : INK; ctx.fill();
-      ctx.globalAlpha = 1;
+    for (const d of pts) {
+      // assign to the nearest centre (the k-means step), measured from the point's loose home
+      const hx = d.hx * W, hy = d.hy * H;
+      let best = 1e12;
+      C.forEach((c, k) => { const q = (c.x - hx) ** 2 + (c.y - hy) ** 2; if (q < best) { best = q; d.c = k; } });
+      const fx = hx + Math.sin(t / 2400 + d.ph) * 22, fy = hy + Math.cos(t / 2800 + d.ph) * 22;
+      const gx = C[d.c].x + d.ox + Math.sin(t / 1800 + d.ph) * 4, gy = C[d.c].y + d.oy + Math.cos(t / 2000 + d.ph) * 4;
+      const tx = fx + (gx - fx) * s, ty = fy + (gy - fy) * s;
+      if (reduceMotion) { d.x = tx; d.y = ty; continue; }
+      d.vx += (tx - d.x) * .03; d.vy += (ty - d.y) * .03;
+      d.vy -= vel * .03 * d.k;
+      const mx = d.x - mouse.x, my = d.y - mouse.y, md = Math.hypot(mx, my);
+      if (md < 90 && md > 0) { const f = (90 - md) / 90 * 2.2; d.vx += mx / md * f; d.vy += my / md * f; }
+      if (s < .9 && inBox(d.x, d.y, 24)) d.vx += (d.x < (box.left + box.right) / 2 ? -1 : 1) * 1.8 * (1 - s);
+      d.vx *= .84; d.vy *= .84; d.x += d.vx; d.y += d.vy;
     }
-    if (s > .6) {
-      ctx.save(); ctx.globalAlpha = (s - .6) / .4; ctx.fillStyle = '#625E55'; ctx.font = '11px "JetBrains Mono", monospace';
-      ctx.translate(W - 30, 88); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'right'; ctx.fillText('for a person', 0, 0); ctx.restore();
+
+    const dim = d => (s < .95 && inBox(d.x, d.y, 8)) ? .15 : 1;
+    ctx.lineWidth = 1;
+    // links between near neighbours
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], dd = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dd > LINK) continue;
+      ctx.strokeStyle = `rgba(${INK},${(1 - dd / LINK) * .22 * Math.min(dim(a), dim(b))})`;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    // links to the cursor
+    for (const d of pts) {
+      const dd = Math.hypot(d.x - mouse.x, d.y - mouse.y);
+      if (dd > 150) continue;
+      ctx.strokeStyle = `rgba(194,65,12,${(1 - dd / 150) * .35})`;
+      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+    }
+    // signals travelling from points to their centre
+    if (s > .3) for (const d of pts) {
+      const u = ((t / 1000 + d.ph * 2) % 9) / 1.2;
+      if (u > 1) continue;
+      const c = C[d.c];
+      ctx.fillStyle = `rgba(194,65,12,${(s - .3) / .7 * .8})`;
+      ctx.fillRect(d.x + (c.x - d.x) * u - 1, d.y + (c.y - d.y) * u - 1, 2, 2);
+    }
+    // points
+    for (const d of pts) {
+      ctx.fillStyle = `rgba(${INK},${.42 * dim(d)})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, 2, 0, 6.283); ctx.fill();
+    }
+    // cluster centres: small crosshairs
+    if (s > .3) {
+      ctx.strokeStyle = ACCENT; ctx.globalAlpha = (s - .3) / .7 * .85; ctx.lineWidth = 1.25;
+      for (const c of C) {
+        ctx.beginPath(); ctx.moveTo(c.x - 6, c.y); ctx.lineTo(c.x + 6, c.y); ctx.moveTo(c.x, c.y - 6); ctx.lineTo(c.x, c.y + 6); ctx.stroke();
+        ctx.beginPath(); ctx.arc(c.x, c.y, 10, 0, 6.283); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
     if (!reduceMotion) requestAnimationFrame(frame);
   }
 
   addEventListener('pointermove', e => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
   addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; });
+  document.addEventListener('mouseleave', () => { mouse = { x: -1e4, y: -1e4 }; });
   addEventListener('resize', () => { build(); if (reduceMotion) frame(0); });
   if (reduceMotion) addEventListener('scroll', () => frame(0), { passive: true });
   build();
