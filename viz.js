@@ -1,6 +1,6 @@
 // One animated illustration per project. Shapes show how each project works, not real data.
 // All SVGs share viewBox 0 0 400 220. Animations live in styles.css under "Project visuals".
-const C = { v: '#8B5CF6', v2: '#A78BFA', c: '#22D3EE', ink: '#EDE9FF', mute: '#B1AAD6', card: '#1B1540', line: '#3B3185', bg: '#151033' };
+const C = { v: '#16150F', v2: '#3A3832', c: '#C2410C', ink: '#16150F', mute: '#9C968A', card: '#F6F4EF', line: '#C9C3B6', bg: '#FFFFFF' };
 const lbl = (x, y, t, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" class="vl">${t}</text>`;
 const doc = (x, y, w, h, stroke = C.line) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${C.bg}" stroke="${stroke}"/>`;
 const bar = (x, y, w, cls = '', fill = C.line) => `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="5" rx="2.5" fill="${fill}"/>`;
@@ -16,7 +16,7 @@ const VIZ = {
     <path d="M284 110 H306" stroke="${C.c}" stroke-width="2" marker-end="url(#ah)"/>
     ${doc(312, 38, 72, 144, C.c)}
     ${bar(322, 52, 36, 'type', C.ink)}${bar(322, 66, 52, 'type t2')}${bar(322, 78, 46, 'type t3')}${bar(322, 98, 52, 'type t4')}${bar(322, 110, 40, 'type t5')}${bar(322, 122, 50, 'type t6')}
-    <circle class="pop p2" cx="368" cy="160" r="10" fill="${C.c}"/><path class="pop p2" d="M363 160 l4 4 l7 -8" stroke="#0B0820" stroke-width="2.5" fill="none"/>
+    <circle class="pop p2" cx="368" cy="160" r="10" fill="${C.c}"/><path class="pop p2" d="M363 160 l4 4 l7 -8" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
     ${lbl(61, 210, 'Job boards')}${lbl(188, 210, 'Filter')}${lbl(348, 210, 'Tailored resume')}`,
 
   'screener': `
@@ -37,7 +37,7 @@ const VIZ = {
     <rect x="18" y="16" width="364" height="190" rx="10" fill="${C.bg}" stroke="${C.line}"/>
     ${[0, 1, 2].map(i => `<rect x="${32 + i * 116}" y="30" width="104" height="44" rx="6" fill="${C.card}"/>
       ${bar(42 + i * 116, 40, 40, '', C.mute)}<rect class="pop" style="animation-delay:${.2 + i * .15}s" x="${42 + i * 116}" y="52" width="${[48, 36, 56][i]}" height="12" rx="3" fill="${i === 1 ? C.c : C.v2}"/>`).join('')}
-    ${[60, 92, 48, 110, 78, 96, 70].map((h, i) => `<rect class="grow" style="--d:${.3 + i * .08}s" x="${36 + i * 22}" y="${190 - h}" width="14" height="${h}" rx="3" fill="${i === 3 ? C.c : C.v}"/>`).join('')}
+    ${[60, 92, 48, 110, 78, 96, 70].map((h, i) => `<rect class="grow" style="--d:${.3 + i * .08}s" x="${36 + i * 22}" y="${190 - h}" width="14" height="${h}" rx="3" fill="${i === 3 ? C.c : '#B5AE9F'}"/>`).join('')}
     <path class="draw" d="M210 170 L240 150 L268 158 L296 124 L324 132 L352 100 L368 104" fill="none" stroke="${C.c}" stroke-width="2.5"/>
     <line x1="210" y1="190" x2="368" y2="190" stroke="${C.line}"/>
     <circle class="pop p3" cx="352" cy="100" r="5" fill="${C.ink}"/>`,
@@ -62,7 +62,7 @@ const VIZ = {
       <circle class="ring" r="58" fill="none" stroke="${C.c}" stroke-width="14" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="364" stroke-dashoffset="100"/>
       <text text-anchor="middle" y="0" class="vbig">Degree</text><text text-anchor="middle" y="18" class="vl">progress</text></g>
     ${['Fall', 'Winter', 'Spring', 'Summer'].map((q, c) => `${lbl(204 + c * 50, 28, q)}
-      ${[0, 1, 2, 3].map(r => `<rect class="${c * 4 + r < 11 ? 'pop' : ''}" style="animation-delay:${(c * 4 + r) * .06}s" x="${184 + c * 50}" y="${40 + r * 36}" width="40" height="28" rx="5" fill="${c * 4 + r < 11 ? (r === 2 && c === 1 ? C.c : C.v) : 'none'}" stroke="${C.line}" stroke-dasharray="${c * 4 + r < 11 ? 0 : 3}"/>`).join('')}`).join('')}
+      ${[0, 1, 2, 3].map(r => `<rect class="${c * 4 + r < 11 ? 'pop' : ''}" style="animation-delay:${(c * 4 + r) * .06}s" x="${184 + c * 50}" y="${40 + r * 36}" width="40" height="28" rx="5" fill="${c * 4 + r < 11 ? (r === 2 && c === 1 ? C.c : '#CFC8BA') : 'none'}" stroke="${C.line}" stroke-dasharray="${c * 4 + r < 11 ? 0 : 3}"/>`).join('')}`).join('')}
     ${lbl(284, 206, 'Courses mapped by quarter')}`,
 
   'ballot': `
@@ -71,7 +71,7 @@ const VIZ = {
       ${bar(80 + k * 178, 40, 70, '', C.ink)}${bar(80 + k * 178, 52, 46)}
       ${[0, 1, 2, 3].map(r => `${bar(46 + k * 178, 84 + r * 26, 96, '', C.line)}
         <g class="pop" style="animation-delay:${.3 + r * .2 + k * .1}s"><circle cx="${168 + k * 178}" cy="${86 + r * 26}" r="7" fill="${C.c}"/>
-        <path d="M165 ${86 + r * 26} h6 M168 ${83 + r * 26} v6" stroke="#0B0820" stroke-width="1.6" transform="translate(${k * 178} 0)"/></g>`).join('')}</g>`).join('')}
+        <path d="M165 ${86 + r * 26} h6 M168 ${83 + r * 26} v6" stroke="#FFFFFF" stroke-width="1.6" transform="translate(${k * 178} 0)"/></g>`).join('')}</g>`).join('')}
     ${lbl(200, 210, 'Same fields for every candidate · a source for every fact')}`,
 
   'data-agent': `
@@ -79,7 +79,7 @@ const VIZ = {
       <ellipse cx="40" cy="${48 + i * 56}" rx="22" ry="7" fill="${C.card}" stroke="${C.line}"/>
       <path d="M18 ${48 + i * 56} v20 a22 7 0 0 0 44 0 v-20" fill="${C.card}" stroke="${C.line}"/></g>`).join('')}
     <rect x="160" y="22" width="80" height="170" rx="12" fill="${C.bg}" stroke="${C.line}"/>
-    ${['#22C55E', '#FBBF24', '#F87171'].map((col, i) => `<circle class="light" style="--d:${i * .9}s" cx="200" cy="${62 + i * 46}" r="14" fill="${col}"/>`).join('')}
+    ${['#3F7D58', '#C99A2E', '#C2410C'].map((col, i) => `<circle class="light" style="--d:${i * .9}s" cx="200" cy="${62 + i * 46}" r="14" fill="${col}"/>`).join('')}
     ${lbl(200, 210, 'License and privacy check')}
     ${doc(286, 40, 96, 130, C.c)}
     ${bar(298, 56, 50, 'type', C.ink)}${bar(298, 72, 70, 'type t2')}${bar(298, 86, 60, 'type t3')}${bar(298, 100, 66, 'type t4')}${bar(298, 114, 44, 'type t5')}

@@ -118,7 +118,7 @@ const EXPERIENCE = [
     text: 'Designed the recruitment plan behind the chapter\'s largest new-member class on record (45 members).',
     tags: ['Recruiting', 'Events'] },
 ];
-const TYPE_COLOR = { work: '#22D3EE', founder: '#8B5CF6', intern: '#F472B6', campus: '#64748B' };
+const TYPE_COLOR = { work: '#C2410C', founder: '#16150F', intern: '#7A7468', campus: '#B5AE9F' };
 const NOW = 35, SPAN = 36;
 
 const CERTS = [
@@ -328,7 +328,7 @@ function layout() {
   const xs = mobile ? [.08, .24, .38, .5] : [.4, .52, .62, .72];
   // On desktop, keep the network above the name and buttons so labels never overlap them
   const textTop = document.querySelector('.hero-text').offsetTop;
-  const yTop = mobile ? .06 : 90 / H, ySpan = mobile ? .88 : Math.max(.3, (textTop - 24) / H - yTop);
+  const yTop = mobile ? .06 : 90 / H, ySpan = mobile ? .88 : Math.max(.3, (textTop - 48) / H - yTop);
   const counts = [SKILLS.length, 5, 5, PROJECTS.length];
   nodes = []; edges = [];
   counts.forEach((k, l) => {
@@ -372,8 +372,8 @@ function frame(t) {
 
   for (const e of edges) {
     const on = lit.has(e);
-    ctx.strokeStyle = on ? 'rgba(34,211,238,.9)' : hot ? 'rgba(139,92,246,.07)' : 'rgba(139,92,246,.16)';
-    ctx.lineWidth = on ? 2 : 1;
+    ctx.strokeStyle = on ? '#C2410C' : hot ? 'rgba(22,21,15,.05)' : 'rgba(22,21,15,.12)';
+    ctx.lineWidth = on ? 1.6 : 1;
     ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
   }
 
@@ -382,24 +382,21 @@ function frame(t) {
     pulses = pulses.filter(p => (p.t += p.v) < 1);
     for (const p of pulses) {
       const x = p.e.a.x + (p.e.b.x - p.e.a.x) * p.t, y = p.e.a.y + (p.e.b.y - p.e.a.y) * p.t;
-      ctx.fillStyle = p.lit ? '#E0FBFF' : 'rgba(167,139,250,.8)';
+      ctx.fillStyle = p.lit ? '#C2410C' : 'rgba(22,21,15,.45)';
       ctx.beginPath(); ctx.arc(x, y, p.lit ? 2.6 : 1.8, 0, 7); ctx.fill();
     }
   }
 
   const fs = mobile ? 11 : 13;
-  ctx.font = `500 ${fs}px "DM Sans", sans-serif`; ctx.textBaseline = 'middle';
+  ctx.font = `400 ${fs}px "Public Sans", sans-serif`; ctx.textBaseline = 'middle';
   for (const n of nodes) {
     const isOut = n.l === 3, isIn = n.l === 0, on = litNodes.has(n) || n === hot;
     const r = isOut ? 7 : isIn ? 5 : 4;
-    if (on || (isOut && !hot)) {
-      ctx.fillStyle = on ? 'rgba(34,211,238,.18)' : 'rgba(139,92,246,.16)';
-      ctx.beginPath(); ctx.arc(n.x, n.y, r * 2.4, 0, 7); ctx.fill();
-    }
-    ctx.fillStyle = on ? '#22D3EE' : isOut ? '#8B5CF6' : isIn ? '#6D5BD0' : '#3B2F7A';
-    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7);
+    if (isOut || isIn) { ctx.fillStyle = on ? '#C2410C' : '#F6F4EF'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = on ? '#C2410C' : '#16150F'; ctx.stroke(); }
+    else { ctx.fillStyle = on ? '#C2410C' : '#9C968A'; ctx.fill(); }
     if (n.label && !(mobile && isIn && !on)) {
-      ctx.fillStyle = on ? '#FFFFFF' : hot ? 'rgba(177,170,214,.45)' : '#B1AAD6';
+      ctx.fillStyle = on ? '#16150F' : hot ? 'rgba(98,94,85,.45)' : '#3A3832';
       if (isOut) { ctx.textAlign = 'left'; ctx.fillText(n.label, n.x + 14, n.y); }
       else { ctx.textAlign = mobile ? 'left' : 'right'; ctx.fillText(n.label, mobile ? n.x + 10 : n.x - 12, mobile ? n.y - 12 : n.y); }
     }
@@ -411,7 +408,7 @@ const pt = e => { const r = canvas.getBoundingClientRect(); return { x: e.client
 const nearest = (p, max) => { let best = null, d = max; for (const n of nodes) { const k = Math.hypot(n.x - p.x, n.y - p.y); if (k < d) { d = k; best = n; } } return best; };
 const projectAt = p => {
   const n = nearest(p, 22); if (n && n.l === 3) return n;
-  ctx.font = `500 ${mobile ? 11 : 13}px "DM Sans", sans-serif`;
+  ctx.font = `400 ${mobile ? 11 : 13}px "Public Sans", sans-serif`;
   return nodes.find(m => m.l === 3 && p.x > m.x && p.x < m.x + 18 + ctx.measureText(m.label).width && Math.abs(p.y - m.y) < 12) || null;
 };
 let downAt = null, moved = false;
