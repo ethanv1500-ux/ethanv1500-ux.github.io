@@ -289,16 +289,6 @@ Object.keys(QA).forEach(q => {
   qs.appendChild(b);
 });
 
-// Contact panel: a quiet network drawn behind the text
-(() => {
-  const g = document.getElementById('contactNet'); const pts = [];
-  for (let i = 0; i < 26; i++) pts.push([Math.round(20 + Math.random() * 560), Math.round(20 + Math.random() * 260)]);
-  let h = '';
-  pts.forEach((a, i) => pts.slice(i + 1).forEach(b => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 120) h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }));
-  pts.forEach(([x, y], i) => h += `<circle cx="${x}" cy="${y}" r="${i % 5 ? 2 : 3.5}" class="${i % 5 ? '' : 'hot'}" style="--d:${(i % 7) * .4}s"/>`);
-  g.innerHTML = h;
-})();
-
 // Count-up numbers in the highlights row
 const countUp = el => {
   const end = +el.dataset.count, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
@@ -314,128 +304,82 @@ document.querySelectorAll('[data-count]').forEach(el => statIO.observe(el));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// Neural network hero: skills (inputs) → two hidden layers → projects (outputs)
-const canvas = document.getElementById('net'), ctx = canvas.getContext('2d');
-const hint = document.getElementById('hint');
-let W, H, dpr, nodes = [], edges = [], pulses = [], drag = null, hot = null, mouse = { x: -1e4, y: -1e4 }, mobile;
+// Background sorting field: every dot is a task.
+// Top of the page: scattered. Scroll down: they sort into a grid, and flagged (orange) ones line up on the right for a person.
+// The grid drifts with scroll, scrolling fast jostles the dots, and the cursor pushes them away.
+(() => {
+  const cv = document.getElementById('field'), ctx = cv.getContext('2d');
+  const heroText = document.querySelector('.hero-text');
+  let W, H, S, cols, rows, dots = [], mouse = { x: -1e4, y: -1e4 }, lastY = scrollY, vel = 0;
+  const INK = 'rgba(22,21,15,.34)', ORANGE = '#C2410C';
 
-function layout() {
-  dpr = Math.min(devicePixelRatio || 1, 2);
-  W = canvas.clientWidth; H = canvas.clientHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  mobile = W < 760;
-  const xs = mobile ? [.08, .24, .38, .5] : [.4, .52, .62, .72];
-  // On desktop, keep the network above the name and buttons so labels never overlap them
-  const textTop = document.querySelector('.hero-text').offsetTop;
-  const yTop = mobile ? .06 : 90 / H, ySpan = mobile ? .88 : Math.max(.3, (textTop - 48) / H - yTop);
-  const counts = [SKILLS.length, 5, 5, PROJECTS.length];
-  nodes = []; edges = [];
-  counts.forEach((k, l) => {
-    for (let i = 0; i < k; i++) {
-      const hx = W * xs[l], hy = H * (yTop + ySpan * (i + .5) / k);
-      nodes.push({ l, i, hx, hy, x: hx, y: hy, vx: 0, vy: 0,
-        label: l === 0 ? SKILLS[i] : l === 3 ? PROJECTS[i].name : null, project: l === 3 ? PROJECTS[i] : null });
-    }
-  });
-  const layer = l => nodes.filter(n => n.l === l);
-  for (let l = 0; l < 3; l++) layer(l).forEach(a => layer(l + 1).forEach(b => edges.push({ a, b })));
-}
-
-// The lit path for a project: each of its skills → hidden node → hidden node → project
-function pathFor(n) {
-  if (!n) return new Set();
-  const set = new Set(), L = l => nodes.filter(m => m.l === l);
-  n.project.skills.forEach(s => {
-    const a = L(0)[s], h1 = L(1)[(s + n.i) % 5], h2 = L(2)[(s * 2 + n.i) % 5];
-    [[a, h1], [h1, h2], [h2, n]].forEach(([p, q]) => set.add(edges.find(e => e.a === p && e.b === q)));
-  });
-  return set;
-}
-
-function spawnPulse(edgeSet) {
-  const pool = edgeSet && edgeSet.size ? [...edgeSet] : edges;
-  pulses.push({ e: pool[Math.random() * pool.length | 0], t: 0, v: .012 + Math.random() * .012, lit: !!(edgeSet && edgeSet.size) });
-}
-
-let lastPulse = 0;
-function frame(t) {
-  ctx.clearRect(0, 0, W, H);
-  for (const n of nodes) {
-    if (n === drag) continue;
-    const sway = reduceMotion ? 0 : Math.sin(t / 1400 + n.hy * .05 + n.l) * 3;
-    n.vx += (n.hx - n.x) * .05; n.vy += (n.hy + sway - n.y) * .05;
-    n.vx *= .84; n.vy *= .84; n.x += n.vx; n.y += n.vy;
-  }
-  const lit = pathFor(hot);
-  const litNodes = new Set(); lit.forEach(e => { litNodes.add(e.a); litNodes.add(e.b); });
-
-  for (const e of edges) {
-    const on = lit.has(e);
-    ctx.strokeStyle = on ? '#C2410C' : hot ? 'rgba(22,21,15,.05)' : 'rgba(22,21,15,.12)';
-    ctx.lineWidth = on ? 1.6 : 1;
-    ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
-  }
-
-  if (!reduceMotion) {
-    if (t - lastPulse > (hot ? 90 : 260)) { spawnPulse(hot ? lit : null); lastPulse = t; }
-    pulses = pulses.filter(p => (p.t += p.v) < 1);
-    for (const p of pulses) {
-      const x = p.e.a.x + (p.e.b.x - p.e.a.x) * p.t, y = p.e.a.y + (p.e.b.y - p.e.a.y) * p.t;
-      ctx.fillStyle = p.lit ? '#C2410C' : 'rgba(22,21,15,.45)';
-      ctx.beginPath(); ctx.arc(x, y, p.lit ? 2.6 : 1.8, 0, 7); ctx.fill();
+  function build() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    S = Math.max(34, Math.sqrt(W * H / 520));
+    cols = Math.ceil(W / S); rows = Math.ceil(H / S) + 1;
+    const old = dots; dots = [];
+    let flagged = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = dots.length, flag = i % 19 === 9;
+      const o = old[i];
+      dots.push({
+        c, r, flag, fi: flag ? flagged++ : 0,
+        hx: Math.random() * W, hy: Math.random() * H, ph: Math.random() * 6.28, k: .6 + Math.random() * .8,
+        x: o ? o.x : Math.random() * W, y: o ? o.y : Math.random() * H, vx: 0, vy: 0,
+      });
     }
   }
 
-  const fs = mobile ? 11 : 13;
-  ctx.font = `400 ${fs}px "Public Sans", sans-serif`; ctx.textBaseline = 'middle';
-  for (const n of nodes) {
-    const isOut = n.l === 3, isIn = n.l === 0, on = litNodes.has(n) || n === hot;
-    const r = isOut ? 7 : isIn ? 5 : 4;
-    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7);
-    if (isOut || isIn) { ctx.fillStyle = on ? '#C2410C' : '#F6F4EF'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = on ? '#C2410C' : '#16150F'; ctx.stroke(); }
-    else { ctx.fillStyle = on ? '#C2410C' : '#9C968A'; ctx.fill(); }
-    if (n.label && !(mobile && isIn && !on)) {
-      ctx.fillStyle = on ? '#16150F' : hot ? 'rgba(98,94,85,.45)' : '#3A3832';
-      if (isOut) { ctx.textAlign = 'left'; ctx.fillText(n.label, n.x + 14, n.y); }
-      else { ctx.textAlign = mobile ? 'left' : 'right'; ctx.fillText(n.label, mobile ? n.x + 10 : n.x - 12, mobile ? n.y - 12 : n.y); }
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  function frame(t) {
+    const s = reduceMotion ? 1 : ease(Math.min(1, scrollY / (innerHeight * .9)));
+    vel = vel * .85 + (scrollY - lastY) * .15; lastY = scrollY;
+    const shift = ((-scrollY * .25) % S + S) % S;
+    const box = heroText.getBoundingClientRect();
+    ctx.clearRect(0, 0, W, H);
+
+    for (const d of dots) {
+      // where the dot wants to be: blend of its scattered home and its sorted grid cell
+      let gx = (d.c + .5) * S, gy = d.r * S + shift - S * .5;
+      if (d.flag) { gx = W - 16; gy = 96 + d.fi * 16; }
+      const cx = d.hx + Math.sin(t / 2200 + d.ph) * 18, cy = d.hy + Math.cos(t / 2600 + d.ph) * 18;
+      const tx = cx + (gx - cx) * s, ty = cy + (gy - cy) * s;
+
+      if (reduceMotion) { d.x = tx; d.y = ty; }
+      else {
+        // a dot whose grid cell wrapped from top to bottom jumps instead of flying across the screen
+        if (s > .98 && Math.abs(ty - d.y) > H * .5) d.y = ty;
+        d.vx += (tx - d.x) * .035; d.vy += (ty - d.y) * .035;
+        d.vy -= vel * .03 * d.k;
+        const mx = d.x - mouse.x, my = d.y - mouse.y, md = Math.hypot(mx, my);
+        if (md < 90 && md > 0) { const f = (90 - md) / 90 * 2.2; d.vx += mx / md * f; d.vy += my / md * f; }
+        // keep the hero text clear while the dots are scattered
+        if (s < .9 && d.x > box.left - 24 && d.x < box.right + 24 && d.y > box.top - 24 && d.y < box.bottom + 24) {
+          d.vx += (d.x < (box.left + box.right) / 2 ? -1 : 1) * 1.8 * (1 - s);
+        }
+        d.vx *= .84; d.vy *= .84; d.x += d.vx; d.y += d.vy;
+      }
+
+      const behindText = s < .95 && d.x > box.left - 8 && d.x < box.right + 8 && d.y > box.top - 8 && d.y < box.bottom + 8;
+      ctx.globalAlpha = behindText ? .15 : 1;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.flag ? 3.4 : 2, 0, 6.283);
+      ctx.fillStyle = d.flag ? ORANGE : INK; ctx.fill();
+      ctx.globalAlpha = 1;
     }
+    if (s > .6) {
+      ctx.save(); ctx.globalAlpha = (s - .6) / .4; ctx.fillStyle = '#625E55'; ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.translate(W - 30, 88); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'right'; ctx.fillText('for a person', 0, 0); ctx.restore();
+    }
+    if (!reduceMotion) requestAnimationFrame(frame);
   }
+
+  addEventListener('pointermove', e => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; });
+  addEventListener('resize', () => { build(); if (reduceMotion) frame(0); });
+  if (reduceMotion) addEventListener('scroll', () => frame(0), { passive: true });
+  build();
   requestAnimationFrame(frame);
-}
-
-const pt = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-const nearest = (p, max) => { let best = null, d = max; for (const n of nodes) { const k = Math.hypot(n.x - p.x, n.y - p.y); if (k < d) { d = k; best = n; } } return best; };
-const projectAt = p => {
-  const n = nearest(p, 22); if (n && n.l === 3) return n;
-  ctx.font = `400 ${mobile ? 11 : 13}px "Public Sans", sans-serif`;
-  return nodes.find(m => m.l === 3 && p.x > m.x && p.x < m.x + 18 + ctx.measureText(m.label).width && Math.abs(p.y - m.y) < 12) || null;
-};
-let downAt = null, moved = false;
-canvas.addEventListener('pointerdown', e => {
-  const p = pt(e); downAt = p; moved = false;
-  drag = nearest(p, 24);
-  if (drag) { canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId); hint.style.opacity = 0; }
-});
-canvas.addEventListener('pointermove', e => {
-  mouse = pt(e);
-  if (drag) { if (Math.hypot(mouse.x - downAt.x, mouse.y - downAt.y) > 4) moved = true; drag.x = mouse.x; drag.y = mouse.y; return; }
-  hot = projectAt(mouse);
-  canvas.classList.toggle('over', !!hot);
-});
-canvas.addEventListener('pointerleave', () => { if (!drag) { hot = null; canvas.classList.remove('over'); } });
-canvas.addEventListener('pointerup', e => {
-  const p = pt(e), target = projectAt(p);
-  drag = null; canvas.classList.remove('dragging');
-  if (!moved && target) openProject(target.project.id);
-});
-
-function openProject(id) {
-  document.querySelector('.filters [data-f="all"]').click();
-  showStory(id);
-}
-
-if (matchMedia('(hover: none)').matches) hint.textContent = 'Drag the nodes · tap a project to open it';
-addEventListener('resize', layout);
-layout();
-requestAnimationFrame(frame);
+})();

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<canvas id="field" aria-hidden="true"></canvas>
 <a class="skip" href="#work">Skip to projects</a>
 
 <nav class="nav" aria-label="Main">
@@ -26,7 +27,6 @@
 </nav>
 
 <header class="hero" id="top">
-  <canvas id="net" aria-hidden="true"></canvas>
   <div class="hero-text">
     <p class="eyebrow">Operations · AI agents · Southern California</p>
     <h1>Ethan Van Iersel</h1>
@@ -36,7 +36,7 @@
       <a class="btn" href="#contact">Get in touch</a>
     </div>
   </div>
-  <p class="hint" id="hint">Drag the nodes · hover a project to see the skills behind it</p>
+  <p class="hint">Each dot is a task. Scroll and they sort themselves.<br>The <b>orange</b> ones go to a person.</p>
 </header>
 
 <main>
@@ -111,7 +111,6 @@
 
 <section id="contact" class="section">
   <div class="contact-panel reveal">
-    <svg class="contact-net" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="contactNet"></svg>
     <p class="eyebrow">06 Contact</p>
     <h2>Get in touch</h2>
     <p class="sub">I'm looking for roles in AI operations, workflow automation and program coordination. Remote, or in Southern California.</p>

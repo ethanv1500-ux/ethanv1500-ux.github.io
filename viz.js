@@ -10,7 +10,7 @@ const VIZ = {
     ${[0, 1, 2, 3, 4, 5].map(i => `<g class="flow" style="--d:${i * .5}s">
       <rect x="18" y="${28 + i * 27}" width="86" height="19" rx="4" fill="${C.card}" stroke="${C.line}"/>
       ${bar(26, 35 + i * 27, 40, '', C.mute)}${bar(70, 35 + i * 27, 24)}</g>`).join('')}
-    <path d="M140 30 L236 92 L236 128 L140 190 Z" fill="rgba(139,92,246,.12)" stroke="${C.v}" stroke-dasharray="4 4"/>
+    <path d="M140 30 L236 92 L236 128 L140 190 Z" fill="rgba(194,65,12,.07)" stroke="${C.v}" stroke-dasharray="4 4"/>
     <line class="scan" x1="150" y1="40" x2="150" y2="180" stroke="${C.c}" stroke-width="2"/>
     <rect class="pop" x="246" y="99" width="34" height="22" rx="4" fill="${C.c}"/>
     <path d="M284 110 H306" stroke="${C.c}" stroke-width="2" marker-end="url(#ah)"/>
