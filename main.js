@@ -122,11 +122,26 @@ const TYPE_COLOR = { work: '#C2410C', founder: '#16150F', intern: '#7A7468', cam
 const NOW = 35, SPAN = 36;
 
 const CERTS = [
-  { kind: 'degree', title: 'B.A., Political Science', org: 'UC Santa Barbara', when: 'June 2026', logo: 'ucsb.svg', h: 64 },
-  { kind: 'certificate', title: 'Technology Management', org: 'UC Santa Barbara', when: 'June 2026', logo: 'ucsb.svg', h: 40 },
-  { kind: 'certificate', title: 'Financial Accounting', org: 'Harvard Business School Online', when: 'Aug 2026', logo: 'hbs.png', h: 18 },
-  { kind: 'certificate', title: 'Marketing Analytics', org: 'UVA Darden School of Business', when: 'June 2025', logo: 'darden.png', h: 54 },
-  { kind: 'certificate', title: 'AI Fluency: Framework and Foundations', org: 'Anthropic', when: 'Aug 2026', logo: 'anthropic.svg', h: 15 },
+  { kind: 'degree', title: 'B.A., Political Science', org: 'UC Santa Barbara', when: 'June 2026', logo: 'ucsb.svg', h: 64,
+    about: 'UCSB\'s Political Science department balances theory and practice, with an added focus on the politics of identity and the politics of the environment.',
+    covers: ['How governments, laws and public policy work', 'Comparing political systems and international relations', 'Research and writing: building an argument from evidence'],
+    mine: 'My coursework included Environmental, Energy and Water Politics, and American Foreign Policy. It ties directly to my clean-energy policy research at Zeta.' },
+  { kind: 'certificate', title: 'Technology Management', org: 'UC Santa Barbara', when: 'June 2026', logo: 'ucsb.svg', h: 40,
+    about: 'A UCSB certificate, taken alongside a major, that teaches the business side of technology through the Technology Management Program.',
+    coversLabel: 'Classes I took',
+    covers: ['TMP X101 · Introduction to Technology Management', 'TMP 120 · Business Strategy', 'TMP 122 · Entrepreneurship', 'TMP 124 · Principles of Marketing', 'TMP 191 · Venture Capital and Private Equity'],
+    mine: 'I also went through the program\'s New Venture Program with Compass AI and competed in UCSB\'s New Venture Competition.' },
+  { kind: 'certificate', title: 'Financial Accounting', org: 'Harvard Business School Online', when: 'Aug 2026', logo: 'hbs.png', h: 18,
+    about: 'An HBS Online course on reading, building and analyzing financial statements, taught through cases about real companies.',
+    covers: ['How the balance sheet, income statement and cash flow statement are built and connect', 'Judging a company\'s financial health with ratios', 'Forecasting and valuing projects'] },
+  { kind: 'certificate', title: 'Marketing Analytics', org: 'UVA Darden School of Business', when: 'June 2025', logo: 'darden.png', h: 54,
+    about: 'A Darden course, taught by Professor Rajkumar Venkatesan, on using data to make marketing decisions.',
+    covers: ['Allocating marketing resources', 'Measuring brand value', 'Customer lifetime value', 'Regression basics and marketing experiments'],
+    mine: 'Related work: my Monster Energy capstone, an Excel analysis of which event assets worked where.' },
+  { kind: 'certificate', title: 'AI Fluency: Framework and Foundations', org: 'Anthropic', when: 'Aug 2026', logo: 'anthropic.svg', h: 15,
+    about: 'Anthropic\'s course on working with AI effectively, efficiently, ethically and safely, built on the AI Fluency Framework by professors Rick Dakan and Joseph Feller.',
+    covers: ['Delegation: deciding whether, when and how to use AI', 'Description: explaining goals clearly', 'Discernment: judging whether the output is any good', 'Diligence: taking responsibility for what you do with it'],
+    mine: 'Diligence matches how I build agents: a person stays responsible for what they produce.' },
 ];
 
 const TOOL_GROUPS = [
@@ -251,13 +266,29 @@ gantt.addEventListener('click', e => {
 
 // Education
 document.getElementById('certs').innerHTML = CERTS.map((c, i) => `
-  <article class="cert reveal${i === 0 ? ' featured' : ''}">
+  <button type="button" class="cert reveal${i === 0 ? ' featured' : ''}" data-cert="${i}" aria-haspopup="dialog">
     <div class="logo-box"><img class="cert-logo" src="logos/${c.logo}" alt="${c.org} logo" style="height:${c.h}px" loading="lazy"></div>
     <span class="kind">${c.kind}</span>
     <h3>${c.title}</h3>
     <p>${c.org}</p>
-    <span class="cert-date">${c.when}</span>
-  </article>`).join('');
+    <span class="cert-foot"><span class="cert-date">${c.when}</span><span class="cert-more">Details +</span></span>
+  </button>`).join('');
+
+document.getElementById('certs').addEventListener('click', e => {
+  const b = e.target.closest('[data-cert]'); if (!b) return;
+  const c = CERTS[b.dataset.cert];
+  dlg.classList.add('edu');
+  dlg.querySelector('.story-viz').innerHTML = `<img class="edu-logo" src="logos/${c.logo}" alt="${c.org} logo" style="height:${c.h * 1.5}px">`;
+  dlg.querySelector('.story-body').innerHTML = `
+    <span class="kind">${c.kind} · ${c.when}</span><h2 id="story-title">${c.title}</h2>
+    <p class="edu-org">${c.org}</p>
+    <h4>About</h4><p>${c.about}</p>
+    <h4>${c.coversLabel || 'What it covers'}</h4><ol class="steps">${c.covers.map(x => `<li>${x}</li>`).join('')}</ol>
+    ${c.mine ? `<h4>How it connects to my work</h4><p>${c.mine}</p>` : ''}`;
+  dlg.showModal();
+  dlg.querySelector('.story-close').focus();
+});
+dlg.addEventListener('close', () => dlg.classList.remove('edu'));
 
 // Tools
 document.getElementById('toolgroups').innerHTML = TOOL_GROUPS.map(g => `
