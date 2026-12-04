@@ -122,11 +122,11 @@ const TYPE_COLOR = { work: '#C2410C', founder: '#16150F', intern: '#7A7468', cam
 const NOW = 35, SPAN = 36;
 
 const CERTS = [
-  { kind: 'degree', title: 'B.A., Political Science', org: 'UC Santa Barbara', when: 'June 2026', icon: 'cap' },
-  { kind: 'certificate', title: 'Technology Management', org: 'UC Santa Barbara', when: 'June 2026', icon: 'chip' },
-  { kind: 'certificate', title: 'Financial Accounting', org: 'Harvard Business School Online', when: 'Aug 2026', icon: 'ledger' },
-  { kind: 'certificate', title: 'Marketing Analytics', org: 'UVA Darden School of Business', when: 'June 2025', icon: 'chart' },
-  { kind: 'certificate', title: 'AI Fluency: Framework and Foundations', org: 'Anthropic', when: 'Aug 2026', icon: 'spark' },
+  { kind: 'degree', title: 'B.A., Political Science', org: 'UC Santa Barbara', when: 'June 2026', logo: 'ucsb.svg', h: 64 },
+  { kind: 'certificate', title: 'Technology Management', org: 'UC Santa Barbara', when: 'June 2026', logo: 'ucsb.svg', h: 40 },
+  { kind: 'certificate', title: 'Financial Accounting', org: 'Harvard Business School Online', when: 'Aug 2026', logo: 'hbs.png', h: 18 },
+  { kind: 'certificate', title: 'Marketing Analytics', org: 'UVA Darden School of Business', when: 'June 2025', logo: 'darden.png', h: 54 },
+  { kind: 'certificate', title: 'AI Fluency: Framework and Foundations', org: 'Anthropic', when: 'Aug 2026', logo: 'anthropic.svg', h: 15 },
 ];
 
 const TOOL_GROUPS = [
@@ -252,7 +252,7 @@ gantt.addEventListener('click', e => {
 // Education
 document.getElementById('certs').innerHTML = CERTS.map((c, i) => `
   <article class="cert reveal${i === 0 ? ' featured' : ''}">
-    <div class="seal">${icon(c.icon, 26)}</div>
+    <div class="logo-box"><img class="cert-logo" src="logos/${c.logo}" alt="${c.org} logo" style="height:${c.h}px" loading="lazy"></div>
     <span class="kind">${c.kind}</span>
     <h3>${c.title}</h3>
     <p>${c.org}</p>
@@ -312,7 +312,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
   const heroText = document.querySelector('.hero-text');
   const ACCENT = '#C2410C', INK = '22,21,15';
-  let W, H, R, LINK, K, pts = [], layouts = [], mouse = { x: -1e4, y: -1e4 }, lastY = scrollY, vel = 0;
+  let W, H, R, LINK, K, mobile = false, pts = [], layouts = [], mouse = { x: -1e4, y: -1e4 }, lastY = scrollY, vel = 0;
 
   // seeded random so the layouts are the same on every visit
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -321,7 +321,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const mobile = W < 760;
+    mobile = W < 760;
     K = mobile ? 4 : 5;
     R = Math.min(W, H) * (mobile ? .11 : .085);
     LINK = Math.max(70, Math.min(120, W * .09));
@@ -330,7 +330,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     layouts = Array.from({ length: 6 }, () => Array.from({ length: K }, (_, k) => {
       // centres sit toward the left and right margins, where the page content leaves room
       const side = k % 2 ? 1 : 0;
-      return { fx: mobile ? .15 + rnd() * .7 : side ? .9 + rnd() * .07 : .03 + rnd() * .07, fy: (k + .5) / K + (rnd() - .5) * .12 };
+      return { fx: mobile ? (side ? .97 + rnd() * .03 : rnd() * .03) : side ? .9 + rnd() * .07 : .03 + rnd() * .07, fy: (k + .5) / K + (rnd() - .5) * .12 };
     }));
     const old = pts; pts = [];
     for (let i = 0; i < n; i++) {
@@ -354,6 +354,8 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     const box = heroText.getBoundingClientRect(), C = centres();
     const inBox = (x, y, m) => x > box.left - m && x < box.right + m && y > box.top - m && y < box.bottom + m;
     ctx.clearRect(0, 0, W, H);
+    // phones have no side margins: clusters hug the screen edges and fade back once you scroll into the content
+    ctx.globalAlpha = mobile ? 1 - .55 * s : 1;
 
     for (const d of pts) {
       // assign to the nearest centre (the k-means step), measured from the point's loose home
@@ -389,7 +391,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
       ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
     }
     // signals travelling from points to their centre
-    if (s > .3) for (const d of pts) {
+    if (s > .3 && !mobile) for (const d of pts) {
       const u = ((t / 1000 + d.ph * 2) % 9) / 1.2;
       if (u > 1) continue;
       const c = C[d.c];
@@ -402,7 +404,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
       ctx.beginPath(); ctx.arc(d.x, d.y, 2, 0, 6.283); ctx.fill();
     }
     // cluster centres: small crosshairs
-    if (s > .3) {
+    if (s > .3 && !mobile) {
       ctx.strokeStyle = ACCENT; ctx.globalAlpha = (s - .3) / .7 * .85; ctx.lineWidth = 1.25;
       for (const c of C) {
         ctx.beginPath(); ctx.moveTo(c.x - 6, c.y); ctx.lineTo(c.x + 6, c.y); ctx.moveTo(c.x, c.y - 6); ctx.lineTo(c.x, c.y + 6); ctx.stroke();
@@ -415,6 +417,9 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
   addEventListener('pointermove', e => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
   addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; });
+  // a finger lifting off the screen should not leave lines pointing at where it was
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mouse = { x: -1e4, y: -1e4 }; }, { passive: true });
+  addEventListener('pointercancel', () => { mouse = { x: -1e4, y: -1e4 }; }, { passive: true });
   document.addEventListener('mouseleave', () => { mouse = { x: -1e4, y: -1e4 }; });
   addEventListener('resize', () => { build(); if (reduceMotion) frame(0); });
   if (reduceMotion) addEventListener('scroll', () => frame(0), { passive: true });
