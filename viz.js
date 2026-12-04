@@ -21,16 +21,18 @@ const VIZ = {
 
   'screener': `
     ${doc(18, 26, 96, 160)}
-    <rect class="redact" x="30" y="40" width="64" height="9" rx="2" fill="${C.ink}"/>
-    <rect class="redact r2" x="30" y="56" width="44" height="6" rx="2" fill="${C.ink}"/>
+    <rect class="redact sl" x="30" y="40" width="64" height="9" rx="2" fill="${C.ink}"/>
+    <rect class="redact r2 sl" x="30" y="56" width="44" height="6" rx="2" fill="${C.ink}"/>
     ${[78, 92, 106, 128, 142, 156].map((y, i) => bar(30, y, [70, 56, 64, 48, 66, 40][i])).join('')}
+    <rect class="dscan" x="24" y="32" width="84" height="2" fill="${C.c}"/>
     ${lbl(66, 210, 'De-identify')}
     ${[0, 1, 2, 3, 4].map(i => `<line x1="140" x2="300" y1="${48 + i * 28}" y2="${48 + i * 28}" stroke="${C.line}"/>
-      <circle class="run" style="--d:${.3 + i * .25}s;--x:${[-96, -84, -104, -90, -94][i]}px" cx="${[244, 256, 236, 250, 246][i]}" cy="${48 + i * 28}" r="6" fill="${C.v2}"/>`).join('')}
-    <line class="avg" x1="246" x2="246" y1="34" y2="172" stroke="${C.c}" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle class="run sl" style="--d:${.3 + i * .25}s;--x:${[-96, -84, -104, -90, -94][i]}px" cx="${[244, 256, 236, 250, 246][i]}" cy="${48 + i * 28}" r="6" fill="${C.v2}"/>`).join('')}
+    <line class="avg sl" x1="246" x2="246" y1="34" y2="172" stroke="${C.c}" stroke-width="2" stroke-dasharray="4 3"/>
     ${lbl(220, 210, '5 independent runs, averaged')}
+    <circle class="hand" cx="246" cy="104" r="4" fill="${C.c}"/>
     <g class="pop p3"><line x1="340" y1="70" x2="340" y2="150" stroke="${C.ink}" stroke-width="2"/>
-    <path d="M341 72 H380 L370 86 L380 100 H341 Z" fill="${C.c}"/></g>
+    <path class="wave" d="M341 72 H380 L370 86 L380 100 H341 Z" fill="${C.c}"/></g>
     ${lbl(352, 172, 'Person reviews')}`,
 
   'dashboards': `
