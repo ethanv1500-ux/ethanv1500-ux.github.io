@@ -86,6 +86,15 @@ const VIZ = {
     ${doc(286, 40, 96, 130, C.c)}
     ${bar(298, 56, 50, 'type', C.ink)}${bar(298, 72, 70, 'type t2')}${bar(298, 86, 60, 'type t3')}${bar(298, 100, 66, 'type t4')}${bar(298, 114, 44, 'type t5')}
     ${lbl(334, 190, 'Documented')}`,
+
+  'voter': `
+    ${Array.from({ length: 30 }, (_, k) => { const c = k % 6, r = Math.floor(k / 6), hi = [2, 7, 9, 14, 16, 21, 27].includes(k);
+      return `<rect class="${hi ? 'pop' : ''}" style="animation-delay:${.3 + k * .04}s" x="${24 + c * 34}" y="${26 + r * 32}" width="28" height="26" rx="4" fill="${hi ? C.c : C.card}" stroke="${hi ? C.c : C.line}"/>`; }).join('')}
+    ${lbl(122, 210, 'Voter data by state')}
+    <rect x="254" y="26" width="128" height="160" rx="8" fill="${C.bg}" stroke="${C.line}"/>
+    ${[52, 88, 64, 110, 76].map((h, i) => `<rect class="grow" style="--d:${.4 + i * .1}s" x="${268 + i * 22}" y="${172 - h}" width="14" height="${h}" rx="3" fill="${i === 3 ? C.c : '#B5AE9F'}"/>`).join('')}
+    <line x1="264" x2="372" y1="172" y2="172" stroke="${C.line}"/>
+    ${lbl(318, 210, 'Built in Tableau')}`,
 };
 
 const svg = id => `<svg class="viz" viewBox="0 0 400 220" aria-hidden="true">

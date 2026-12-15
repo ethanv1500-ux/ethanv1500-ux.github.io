@@ -83,17 +83,29 @@ const PROJECTS = [
     human: 'Hard rules: no recommendations, the same fields for every candidate, and no source means no claim.',
   },
   {
-    id: 'data-agent', name: 'Compass data agent', kind: 'Research agent', f: ['agent', 'data'],
+    id: 'data-agent', name: 'Public data agent', kind: 'Research agent', f: ['agent', 'data'],
     skills: [0, 3],
-    blurb: 'Finds, vets and documents safe public datasets for a reporting tool I\'m building with a collaborator.',
+    blurb: 'Finds, vets and documents safe public datasets.',
     tags: ['Claude Code', 'Data', 'Licensing'],
-    problem: 'A reporting tool needs real data to demo, and public data comes with license and privacy rules.',
+    problem: 'Real projects need real data, and public data comes with license and privacy rules.',
     built: [
       'Rates every source Green, Yellow or Red on its license and privacy before anything is downloaded',
       'Follows site rules and rate limits when collecting data',
       'Documents each dataset so it can be checked later',
     ],
     human: 'Anything unclear comes to me before it\'s used.',
+  },
+  {
+    id: 'voter', name: 'U.S. voter data visualization', kind: 'Personal project', f: ['data'],
+    skills: [3],
+    blurb: 'A personal project, started in December 2026: building Tableau visualizations of U.S. voter data.',
+    tags: ['Tableau', 'Data viz', 'Civic data'],
+    problem: 'Voter data is public, but in raw tables it\'s hard to see what it says at a glance.',
+    built: [
+      'Visualizations of U.S. voter data, built in Tableau',
+      'Started in December 2026 and still in progress',
+    ],
+    human: 'My own project, built on my own time to put my Political Science background and Tableau to work together.',
   },
 ];
 
@@ -146,7 +158,7 @@ const CERTS = [
 
 const TOOL_GROUPS = [
   { name: 'AI and automation', icon: 'spark', tools: ['Claude Code', 'Claude', 'Prompt design', 'Gemini', 'Google Apps Script'] },
-  { name: 'Data and spreadsheets', icon: 'chart', tools: ['Excel', 'Pivot tables', 'Google Sheets', 'R Studio'] },
+  { name: 'Data and spreadsheets', icon: 'chart', tools: ['Excel', 'Pivot tables', 'Google Sheets', 'R Studio', 'Tableau'] },
   { name: 'Workforce systems', icon: 'people', tools: ['ServiceNow', 'Workday VNDLY', 'SAP Fieldglass', 'Elevate', 'Kronos'] },
   { name: 'Office and communication', icon: 'chat', tools: ['PowerPoint', 'Word', 'Outlook', 'Slack', 'Google Workspace'] },
 ];
@@ -176,7 +188,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Project cards
 const grid = document.getElementById('projects');
 // Layout order and size: wide cards span two columns with the visual beside the text
-const LAYOUT = [['screener', 'wide'], ['job-search', ''], ['dashboards', ''], ['compass-ai', ''], ['planner', ''], ['ballot', 'wide'], ['data-agent', '']];
+const LAYOUT = [['screener', 'wide'], ['job-search', ''], ['dashboards', ''], ['voter', ''], ['ballot', ''], ['compass-ai', ''], ['planner', ''], ['data-agent', '']];
 const byId = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
 const arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 grid.innerHTML = LAYOUT.map(([id, size], n) => {
