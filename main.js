@@ -120,7 +120,7 @@ const EXPERIENCE = [
   { id: 'monster', mono: 'ME', logo: 'monster.png', type: 'intern', start: 16, end: 30, when: 'May 2025 – Jun 2026', role: 'Marketing Intern, then Collegiate Ambassador', org: 'Monster Energy',
     text: 'Planned and ran branded events and product sampling at UCSB and Isla Vista. For my capstone, I worked with the Head of Marketing on an Excel analysis of which event assets worked where.',
     tags: ['Event ops', 'Excel'] },
-  { id: 'zeta', mono: 'Z', type: 'intern', start: 21, end: 25, when: 'Oct 2025 – Jan 2026', role: 'Associate Researcher', org: 'Zeta',
+  { id: 'zeta', mono: 'Z', logo: 'zeta.jpg', type: 'intern', start: 21, end: 25, when: 'Oct 2025 – Jan 2026', role: 'Associate Researcher', org: 'Zeta',
     text: 'Researched California clean-energy policy, including whether renewable-energy tax credits were still doing their job.',
     tags: ['Research', 'Data cleaning'] },
   { id: 'gaj', mono: 'GA', type: 'campus', start: 11, end: 16, when: 'Dec 2024 – Apr 2025', role: 'Co-Founder and Editor', org: 'Global Affairs Journal, UCSB',
