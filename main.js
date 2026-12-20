@@ -123,7 +123,7 @@ const EXPERIENCE = [
   { id: 'zeta', mono: 'Z', logo: 'zeta.jpg', type: 'intern', start: 21, end: 25, when: 'Oct 2025 – Jan 2026', role: 'Associate Researcher', org: 'Zeta',
     text: 'Researched California clean-energy policy, including whether renewable-energy tax credits were still doing their job.',
     tags: ['Research', 'Data cleaning'] },
-  { id: 'gaj', mono: 'GA', type: 'campus', start: 11, end: 16, when: 'Dec 2024 – Apr 2025', role: 'Co-Founder and Editor', org: 'Global Affairs Journal, UCSB',
+  { id: 'gaj', mono: 'GA', logo: 'gaj.jpg', type: 'campus', start: 11, end: 16, when: 'Dec 2024 – Apr 2025', role: 'Co-Founder and Editor', org: 'Global Affairs Journal, UCSB',
     text: 'Co-founded a student journal on global affairs. Set up its meetings and team structure, and edited articles for clarity.',
     tags: ['Editing', 'Organizing'] },
   { id: 'ks', mono: 'KΣ', logo: 'kappasigma.png', type: 'campus', start: 0, end: 14, when: 'Jan 2024 – Feb 2025', role: 'Head of Philanthropy and Recruitment', org: 'Kappa Sigma, UCSB',
