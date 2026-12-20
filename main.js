@@ -109,7 +109,7 @@ const PROJECTS = [
   },
 ];
 
-// Months are counted from Jan 2024 (0). The chart runs to Dec 2026 (36). end: null = still there.
+// Months are counted from Jan 2024 (0). The chart runs from 2024 to the current year and grows by a year each January on its own. end: null = still there.
 const EXPERIENCE = [
   { id: 'everhive', mono: 'EH', type: 'work', start: 32, end: null, when: 'Sep 2026 – now', role: 'Operations Project Analyst', org: 'EverHive',
     text: 'Triage and route about 100 ServiceNow tickets a day for a contingent workforce program. I run the weekly timesheet close, maintain requisition and offboarding trackers, and built the program\'s resume screening agent.',
@@ -131,7 +131,10 @@ const EXPERIENCE = [
     tags: ['Recruiting', 'Events'] },
 ];
 const TYPE_COLOR = { work: '#C2410C', founder: '#16150F', intern: '#7A7468', campus: '#B5AE9F' };
-const NOW = 35, SPAN = 36;
+const today = new Date();
+const NOW = (today.getFullYear() - 2024) * 12 + today.getMonth();
+const YEARS = Array.from({ length: Math.max(3, today.getFullYear() - 2023) }, (_, i) => 2024 + i);
+const SPAN = YEARS.length * 12;
 
 const CERTS = [
   { kind: 'degree', title: 'B.A., Political Science', org: 'UC Santa Barbara', when: 'June 2026', logo: 'ucsb.svg', h: 64,
@@ -180,7 +183,8 @@ const QA = {
   'What are you proudest of?': 'The resume screening agent. It scores every candidate against the same locked rubric, strips out personal details first, and flags close calls for a person. In its first month it scored 134 candidates and saved 10 hours of review in a single week, and people still make every decision.',
   'Why AI agents?': 'Most slow work is the same small task done a hundred times. An agent can take that part, so people can spend their time on the judgment calls.',
   'What\'s your background?': 'I studied Political Science at UCSB and earned a Technology Management certificate. I also founded a startup, Compass AI, and worked in marketing at Monster Energy.',
-  'What are you looking for?': 'Roles in AI operations, workflow automation, program coordination or contingent workforce management. Remote, or anywhere in Southern California.',
+  'Why policy?': 'I studied Political Science, and I\'ve long wanted to work in public office. At Zeta I researched whether California\'s renewable-energy tax credits were still doing their job. I\'d like to bring that same evidence-first habit to a policy office in California.',
+  'What are you looking for?': 'Roles in AI operations, workflow automation, program coordination, contingent workforce management, and policy or public-sector work in California. Remote, or anywhere in Southern California, including Sacramento for policy roles.',
 };
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -244,9 +248,9 @@ document.querySelectorAll('.filters button').forEach(btn => btn.addEventListener
 const gantt = document.getElementById('gantt');
 const pct = m => (m / SPAN * 100).toFixed(2) + '%';
 gantt.innerHTML = `
-  <div class="g-axis">${[2024, 2025, 2026].map((y, i) => `<span style="left:${pct(i * 12)}">${y}</span>`).join('')}</div>
+  <div class="g-axis">${YEARS.map((y, i) => `<span style="left:${pct(i * 12)}">${y}</span>`).join('')}</div>
   <div class="g-rows">
-    <div class="g-grid">${[0, 12, 24].map(m => `<i class="g-tick" style="left:${pct(m)}"></i>`).join('')}<i class="g-now" style="left:${pct(NOW + .5)}"><span>now</span></i></div>
+    <div class="g-grid">${YEARS.map((_, i) => i * 12).map(m => `<i class="g-tick" style="left:${pct(m)}"></i>`).join('')}<i class="g-now" style="left:${pct(NOW + .5)}"><span>now</span></i></div>
     ${EXPERIENCE.map((x, i) => `<div class="g-row" data-job="${x.id}">
       <span class="g-label">${x.org.replace(', UCSB', '')}</span>
       <div class="g-track"><span class="g-bar${x.end === null ? ' live' : ''}" style="left:${pct(x.start)};width:${pct((x.end ?? NOW + 1) - x.start)};--c:${TYPE_COLOR[x.type]};--d:${i * .1}s"></span></div>
