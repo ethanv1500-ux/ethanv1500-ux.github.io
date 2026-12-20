@@ -32,7 +32,7 @@ const PROJECTS = [
   {
     id: 'dashboards', name: 'Dashboard Maker Kit', kind: 'Toolkit', f: ['data', 'agent'],
     skills: [0, 2],
-    blurb: 'A Claude Code kit that builds interactive, Power BI-style dashboards as single HTML files.',
+    blurb: 'A Claude Code kit that builds interactive dashboards, with KPI cards and filters, as single HTML files.',
     tags: ['Claude Code', 'Data viz'],
     problem: 'Polished dashboards usually mean paid BI software and a lot of setup.',
     built: [
