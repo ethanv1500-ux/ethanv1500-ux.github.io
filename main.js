@@ -111,13 +111,13 @@ const PROJECTS = [
 
 // Months are counted from Jan 2024 (0). The chart runs from 2024 to the current year and grows by a year each January on its own. end: null = still there.
 const EXPERIENCE = [
-  { id: 'everhive', mono: 'EH', type: 'work', start: 32, end: null, when: 'Sep 2026 – now', role: 'Operations Project Analyst', org: 'EverHive',
+  { id: 'everhive', mono: 'EH', logo: 'everhive.png', type: 'work', start: 32, end: null, when: 'Sep 2026 – now', role: 'Operations Project Analyst', org: 'EverHive',
     text: 'Triage and route about 100 ServiceNow tickets a day for a contingent workforce program. I run the weekly timesheet close, maintain requisition and offboarding trackers, and built the program\'s resume screening agent.',
     tags: ['ServiceNow', 'VNDLY', 'Excel', 'Claude Code'] },
-  { id: 'compass', mono: 'CA', type: 'founder', start: 20, end: 31, when: 'Sep 2025 – Jul 2026', role: 'Founder and Project Manager', org: 'Compass AI',
+  { id: 'compass', mono: 'CA', logo: 'compass.png', type: 'founder', start: 20, end: 31, when: 'Sep 2025 – Jul 2026', role: 'Founder and Project Manager', org: 'Compass AI',
     text: 'Founded an AI education startup. Ran 20+ customer interviews, led a 4-person team, and pivoted to selling to colleges.',
     tags: ['Customer discovery', 'Prompt design', 'GTM'] },
-  { id: 'monster', mono: 'ME', type: 'intern', start: 16, end: 30, when: 'May 2025 – Jun 2026', role: 'Marketing Intern, then Collegiate Ambassador', org: 'Monster Energy',
+  { id: 'monster', mono: 'ME', logo: 'monster.png', type: 'intern', start: 16, end: 30, when: 'May 2025 – Jun 2026', role: 'Marketing Intern, then Collegiate Ambassador', org: 'Monster Energy',
     text: 'Planned and ran branded events and product sampling at UCSB and Isla Vista. For my capstone, I worked with the Head of Marketing on an Excel analysis of which event assets worked where.',
     tags: ['Event ops', 'Excel'] },
   { id: 'zeta', mono: 'Z', type: 'intern', start: 21, end: 25, when: 'Oct 2025 – Jan 2026', role: 'Associate Researcher', org: 'Zeta',
@@ -126,7 +126,7 @@ const EXPERIENCE = [
   { id: 'gaj', mono: 'GA', type: 'campus', start: 11, end: 16, when: 'Dec 2024 – Apr 2025', role: 'Co-Founder and Editor', org: 'Global Affairs Journal, UCSB',
     text: 'Co-founded a student journal on global affairs. Set up its meetings and team structure, and edited articles for clarity.',
     tags: ['Editing', 'Organizing'] },
-  { id: 'ks', mono: 'KΣ', type: 'campus', start: 0, end: 14, when: 'Jan 2024 – Feb 2025', role: 'Head of Philanthropy and Recruitment', org: 'Kappa Sigma, UCSB',
+  { id: 'ks', mono: 'KΣ', logo: 'kappasigma.png', type: 'campus', start: 0, end: 14, when: 'Jan 2024 – Feb 2025', role: 'Head of Philanthropy and Recruitment', org: 'Kappa Sigma, UCSB',
     text: 'Ran philanthropy and recruitment events, and designed the recruitment strategy behind the chapter\'s largest new-member class.',
     tags: ['Recruiting', 'Events'] },
 ];
@@ -259,7 +259,7 @@ gantt.innerHTML = `
 
 document.getElementById('jobs').innerHTML = EXPERIENCE.map(x => `
   <article class="job reveal" data-job="${x.id}" style="--c:${TYPE_COLOR[x.type]}">
-    <div class="mono">${x.mono}</div>
+    <div class="mono${x.logo ? ' has-logo' : ''}">${x.logo ? `<img src="logos/${x.logo}" alt="${x.org} logo" loading="lazy">` : x.mono}</div>
     <div class="job-body">
       <span class="when">${x.when}${x.end === null ? ' <b class="live-pill">current</b>' : ''}</span>
       <h3>${x.role}</h3><p class="org">${x.org}</p>
