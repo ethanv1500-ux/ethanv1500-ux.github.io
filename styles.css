@@ -221,7 +221,7 @@ dialog#story[open] { animation: rise .3s var(--ease); }
 @keyframes flash { 30% { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); } }
 .mono { flex: none; width: 48px; height: 48px; border-radius: var(--radius); display: grid; place-items: center; font: 500 15px var(--mono); color: var(--paper); background: var(--c); }
 /* Real logos sit on a light tile, in colour; jobs without one keep the coloured initials */
-.mono.has-logo { background: #fff; border: 1px solid var(--line); padding: 6px; }
+.mono.has-logo { display: block; background: #fff; border: 1px solid var(--line); padding: 6px; overflow: hidden; }
 .mono.has-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .job .when { font: 12px var(--mono); color: var(--muted); }
 .live-pill { font: 500 11px var(--mono); color: var(--accent); margin-left: 8px; text-transform: uppercase; }
