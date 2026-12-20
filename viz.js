@@ -87,6 +87,46 @@ const VIZ = {
     ${bar(298, 56, 50, 'type', C.ink)}${bar(298, 72, 70, 'type t2')}${bar(298, 86, 60, 'type t3')}${bar(298, 100, 66, 'type t4')}${bar(298, 114, 44, 'type t5')}
     ${lbl(334, 190, 'Documented')}`,
 
+  'ai-system': `
+    ${[0, 1, 2, 3, 4, 5].map(i => { const x = 22 + (i % 3) * 32, y = 34 + Math.floor(i / 3) * 52;
+      return `${doc(x, y, 26, 38)}${bar(x + 5, y + 9, 16, '', C.mute)}${bar(x + 5, y + 18, 12)}${bar(x + 5, y + 27, 15)}`; }).join('')}
+    <rect x="16" y="26" width="104" height="104" rx="8" fill="none" stroke="${C.line}" stroke-dasharray="4 4"/>
+    ${lbl(68, 150, 'My notes')}${lbl(68, 164, 'read only')}
+    <g transform="translate(196 78)">
+      <circle r="32" fill="${C.bg}" stroke="${C.line}"/>
+      ${[[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => `<line x1="${dx * 27}" y1="${dy * 27}" x2="${dx * 22}" y2="${dy * 22}" stroke="${C.mute}"/>`).join('')}
+      <line x1="0" y1="0" x2="-13.5" y2="3.6" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="0" y2="22" stroke="${C.c}" stroke-width="2" stroke-linecap="round"/>
+      <circle class="light" cx="0" cy="-27" r="3" fill="${C.c}"/>
+      <circle r="3" fill="${C.ink}"/></g>
+    ${lbl(196, 130, 'Weekdays, 8:30 AM')}
+    <path d="M232 78 H276" stroke="${C.c}" stroke-width="2" marker-end="url(#ah)"/>
+    ${doc(284, 26, 98, 136, C.c)}
+    <rect class="pop" x="292" y="34" width="22" height="13" rx="3" fill="${C.c}"/><text class="pop" x="303" y="44" text-anchor="middle" font-size="9" font-weight="600" fill="#FFFFFF">AI</text>
+    ${bar(294, 60, 60, 'type', C.ink)}${bar(294, 74, 78, 'type t2')}${bar(294, 86, 70, 'type t3')}${bar(294, 104, 76, 'type t4')}${bar(294, 116, 58, 'type t5')}${bar(294, 128, 72, 'type t6')}
+    ${lbl(333, 178, 'Daily brief')}
+    <g class="pop p3"><rect x="138" y="158" width="120" height="26" rx="13" fill="${C.card}" stroke="${C.c}" stroke-dasharray="4 3"/>
+    <text x="198" y="175" text-anchor="middle" class="vl">Proposed change</text></g>
+    ${lbl(198, 206, 'Waits for my OK')}`,
+
+  'investing': `
+    <rect x="18" y="26" width="128" height="150" rx="8" fill="${C.bg}" stroke="${C.line}"/>
+    <text x="28" y="44" class="vl">Practice only</text>
+    <path d="M28 150 L56 140 L84 132 L112 118 L136 104" fill="none" stroke="${C.mute}" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <path class="draw" d="M28 152 L48 136 L64 142 L84 120 L100 126 L118 100 L136 92" fill="none" stroke="${C.c}" stroke-width="2.5"/>
+    <line x1="28" x2="136" y1="162" y2="162" stroke="${C.line}"/>
+    ${lbl(82, 198, 'Practice trades vs index')}
+    <path d="M222 30 L262 44 V96 C262 126 244 146 222 158 C200 146 182 126 182 96 V44 Z" fill="${C.card}" stroke="${C.ink}"/>
+    ${[0, 1, 2, 3].map(r => `${bar(196, 62 + r * 18, 34)}<g class="pop" style="animation-delay:${.4 + r * .25}s"><circle cx="246" cy="${64 + r * 18}" r="5" fill="${C.v2}"/>
+      <path d="M243.5 ${64 + r * 18} l2 2 l3.5 -4" stroke="#FFFFFF" stroke-width="1.5" fill="none"/></g>`).join('')}
+    ${lbl(222, 198, 'Hard limits')}
+    <path d="M266 94 H290" stroke="${C.c}" stroke-width="2" marker-end="url(#ah)"/>
+    ${[0, 1].map(k => `<rect x="298" y="${50 + k * 58}" width="88" height="40" rx="8" fill="${C.bg}" stroke="${C.line}"/>
+      <g class="pop ${k ? 'p3' : 'p2'}"><circle cx="316" cy="${70 + k * 58}" r="9" fill="${C.c}"/>
+      <path d="M311.5 ${70 + k * 58} l3.5 3.5 l6 -7" stroke="#FFFFFF" stroke-width="2" fill="none"/></g>
+      <text x="331" y="${74 + k * 58}" class="vl">${k ? 'in app' : 'in chat'}</text>`).join('')}
+    ${lbl(342, 198, '1 OK = 1 order')}`,
+
   'voter': `
     ${Array.from({ length: 30 }, (_, k) => { const c = k % 6, r = Math.floor(k / 6), hi = [2, 7, 9, 14, 16, 21, 27].includes(k);
       return `<rect class="${hi ? 'pop' : ''}" style="animation-delay:${.3 + k * .04}s" x="${24 + c * 34}" y="${26 + r * 32}" width="28" height="26" rx="4" fill="${hi ? C.c : C.card}" stroke="${hi ? C.c : C.line}"/>`; }).join('')}

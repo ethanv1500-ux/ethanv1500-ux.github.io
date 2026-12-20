@@ -107,6 +107,35 @@ const PROJECTS = [
     ],
     human: 'My own project, built on my own time to put my Political Science background and Tableau to work together.',
   },
+  {
+    id: 'ai-system', name: 'Personal AI system (Claude + Obsidian)', kind: 'Personal tool', f: ['agent'],
+    skills: [0, 1],
+    blurb: 'Claude skills that work inside my notes: a daily brief every weekday at 8:30 AM, project digests and a weekly review.',
+    tags: ['Claude Code', 'Automation', 'Guardrails'],
+    problem: 'My notes, plans and projects were spread across many places, with no easy way to see what matters today.',
+    built: [
+      'A daily brief, written automatically every weekday at 8:30 AM',
+      'Project digests across my code projects, and a weekly review',
+      'A cleanup check for my notes that only proposes changes',
+      'Written rules for any AI that works in my notes',
+    ],
+    human: 'AI writes only to its own output folder and marks everything it writes. It never overwrites or deletes my notes. It proposes changes and waits, and asks first before editing more than about 5 notes.',
+  },
+  {
+    id: 'investing', name: 'Investing agent with guardrails', kind: 'Personal project', f: ['agent'],
+    skills: [0, 1, 3],
+    blurb: 'A long-term investing agent on one dedicated Robinhood account, built around hard limits it can\'t override.',
+    tags: ['Claude Code', 'Guardrails', 'Risk rules'],
+    problem: 'An AI connected to a brokerage account needs hard limits before it can be trusted with anything.',
+    built: [
+      'Runs in stages. Stage 0, the current one: no real orders, only practice trades, logged at the price at decision time',
+      'Stage 1: it proposes each order with its reason and risk, then waits for my "approve". Only I can change the stage',
+      'Hard limits it can\'t override: an allowed-funds list, monthly budget caps, a maximum number of orders per week, no options, crypto, margin or shorting, and it never moves money',
+      'Checks that the brokerage\'s trade-approval setting is on at the start of every session, and stops if it\'s off',
+      'Measured against a total-market index fund. If it can\'t beat that, it has to say so',
+    ],
+    human: 'Every real order needs my approval in chat and again in the Robinhood app. One approval = one order.',
+  },
 ];
 
 // Months are counted from Jan 2024 (0). The chart runs from 2024 to the current year and grows by a year each January on its own. end: null = still there.
@@ -192,14 +221,14 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Project cards
 const grid = document.getElementById('projects');
 // Layout order and size: wide cards span two columns with the visual beside the text
-const LAYOUT = [['screener', 'wide'], ['job-search', ''], ['dashboards', ''], ['voter', ''], ['ballot', ''], ['compass-ai', ''], ['planner', ''], ['data-agent', '']];
+const LAYOUT = [['screener', 'wide'], ['job-search', ''], ['ai-system', ''], ['investing', ''], ['dashboards', ''], ['voter', ''], ['ballot', ''], ['compass-ai', ''], ['planner', ''], ['data-agent', '']];
 const byId = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
 const arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 grid.innerHTML = LAYOUT.map(([id, size], n) => {
   const p = byId[id];
   return `<article class="card reveal ${size}" id="p-${id}" data-f="${p.f.join(' ')}">
     <button class="card-hit" data-open="${id}" aria-haspopup="dialog" aria-label="Open the story of ${p.name}">
-      <div class="viz-wrap">${svg(id)}<span class="num">0${n + 1}</span></div>
+      <div class="viz-wrap">${svg(id)}<span class="num">${String(n + 1).padStart(2, '0')}</span></div>
       <div class="card-body">
         <span class="kind">${p.kind}</span>
         <h3>${p.name}</h3>
